@@ -156,7 +156,7 @@ include __DIR__ . '/includes/header.php';
       <thead>
         <tr>
           <th>Наименование</th><th>Проект</th><th class="c">Постановка</th><th class="c">Срок<br>(план)</th>
-          <th class="c">Срок<br>(факт)</th><th class="c">Приоритет</th><th class="c">Выполнение</th><th class="c">Ответственные</th><th></th>
+          <th class="c">Срок<br>(факт)</th><th class="c">Приоритет</th><th class="c">%</th><th class="c">Ответственные</th><th></th>
         </tr>
       </thead>
       <tbody>
