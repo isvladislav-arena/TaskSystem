@@ -10,7 +10,7 @@
     <TargetedPlatforms>1</TargetedPlatforms>
     <AppType>Application</AppType>
     <ProjectVersion>19.5</ProjectVersion>
-    <DCC_Namespace>Winapi;System.Win;Data.Win;Datasnap.Win;Web.Win;Soap.Win;Xml.Win;Bde;Vcl;Vcl.Imaging;Vcl.Touch;Vcl.Samples;Winapi;System;Xml;Data;Datasnap;Web;Soap;FMX;System.Bindings;Data.Bindings;FMX.Controls;FMX.Forms;FMX.Graphics;FMX.Dialogs;FMX.Types;FMX.StdCtrls;FMX.Edit;FMX.Layouts;FMX.ListView;FMX.TabControl;FMX.ToolBar;FMX.MultiResBitmap;FMX.Menus;FMX.ScrollBox;FMX.Styles</DCC_Namespace>
+    <DCC_Namespace>Winapi;System.Win;Data.Win;Datasnap.Win;Web.Win;Soap.Win;Xml.Win;Bde;Vcl;Vcl.Imaging;Vcl.Touch;Vcl.Samples;Winapi;System;Xml;Data;Datasnap;Web;Soap;FMX;System.Bindings;Data.Bindings;FMX.Controls;FMX.Forms;FMX.Graphics;FMX.Dialogs;FMX.Types;FMX.StdCtrls;FMX.Edit;FMX.Layouts;FMX.ListView;FMX.TabControl;FMX.MultiResBitmap;FMX.Menus;FMX.ScrollBox;FMX.Styles</DCC_Namespace>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Config)'=='Base' or '$(Base)'!=''">
     <Base>true</Base>
@@ -31,10 +31,10 @@
     <DCC_UnitSearchPath>src;$(DCC_UnitSearchPath)</DCC_UnitSearchPath>
   </PropertyGroup>
   <PropertyGroup Condition="('$(Base)'=='true') and ('$(Platform)'=='Win32')">
-    <DCC_Namespace>Winapi;System.Win;Data.Win;Datasnap.Win;Web.Win;Soap.Win;Xml.Win;Bde;Vcl;Vcl.Imaging;Vcl.Touch;Vcl.Samples;FMX;System.Bindings;Data.Bindings;FMX.Controls;FMX.Forms;FMX.Graphics;FMX.Dialogs;FMX.Types;FMX.StdCtrls;FMX.Edit;FMX.Layouts;FMX.ListView;FMX.TabControl;FMX.ToolBar;FMX.MultiResBitmap;FMX.Menus;FMX.ScrollBox;FMX.Styles;Winapi;System;Xml;Data;Datasnap;Web;Soap</DCC_Namespace>
+    <DCC_Namespace>Winapi;System.Win;Data.Win;Datasnap.Win;Web.Win;Soap.Win;Xml.Win;Bde;Vcl;Vcl.Imaging;Vcl.Touch;Vcl.Samples;FMX;System.Bindings;Data.Bindings;FMX.Controls;FMX.Forms;FMX.Graphics;FMX.Dialogs;FMX.Types;FMX.StdCtrls;FMX.Edit;FMX.Layouts;FMX.ListView;FMX.TabControl;FMX.MultiResBitmap;FMX.Menus;FMX.ScrollBox;FMX.Styles;Winapi;System;Xml;Data;Datasnap;Web;Soap</DCC_Namespace>
   </PropertyGroup>
   <PropertyGroup Condition="('$(Base)'=='true') and ('$(Platform)'=='Win64')">
-    <DCC_Namespace>Winapi;System.Win;Data.Win;Datasnap.Win;Web.Win;Soap.Win;Xml.Win;Bde;Vcl;Vcl.Imaging;Vcl.Touch;Vcl.Samples;FMX;System.Bindings;Data.Bindings;FMX.Controls;FMX.Forms;FMX.Graphics;FMX.Dialogs;FMX.Types;FMX.StdCtrls;FMX.Edit;FMX.Layouts;FMX.ListView;FMX.TabControl;FMX.ToolBar;FMX.MultiResBitmap;FMX.Menus;FMX.ScrollBox;FMX.Styles;Winapi;System;Xml;Data;Datasnap;Web;Soap</DCC_Namespace>
+    <DCC_Namespace>Winapi;System.Win;Data.Win;Datasnap.Win;Web.Win;Soap.Win;Xml.Win;Bde;Vcl;Vcl.Imaging;Vcl.Touch;Vcl.Samples;FMX;System.Bindings;Data.Bindings;FMX.Controls;FMX.Forms;FMX.Graphics;FMX.Dialogs;FMX.Types;FMX.StdCtrls;FMX.Edit;FMX.Layouts;FMX.ListView;FMX.TabControl;FMX.MultiResBitmap;FMX.Menus;FMX.ScrollBox;FMX.Styles;Winapi;System;Xml;Data;Datasnap;Web;Soap</DCC_Namespace>
   </PropertyGroup>
   <ItemGroup>
     <DelphiCompile Include="TaskMobile.dpr">

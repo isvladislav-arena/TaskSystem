@@ -6,7 +6,7 @@ uses
   System.SysUtils, System.Types, System.Classes, System.Generics.Collections,
   System.Threading, System.IOUtils,
   FMX.Types, FMX.Controls, FMX.Forms, FMX.Graphics, FMX.StdCtrls,
-  FMX.Edit, FMX.Layouts, FMX.ToolBar, FMX.ListView,
+  FMX.Edit, FMX.Layouts, FMX.ListView,
   uModels, uDM, uTaskDetailForm;
 
 type
