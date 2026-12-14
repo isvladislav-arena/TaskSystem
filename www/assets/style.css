@@ -156,7 +156,7 @@ table.tbl { width: 100%; border-collapse: collapse; background: var(--card);
 .badge-medium   { background: #c9e4d6; color: #083f2a; }
 .badge-high     { background: var(--accent-soft); color: var(--accent-dark); }
 .badge-critical { background: var(--accent); color: #fff; }
-.badge-overdue  { background: var(--danger); color: #fff; display: block; text-align: center; }
+.tbl .badge-overdue { background: var(--danger); color: #fff; display: block; width: fit-content; max-width: 100%; margin: 0 auto; text-align: center; }
 
 /* --- Кнопки --- */
 .btn {
