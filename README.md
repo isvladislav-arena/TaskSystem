@@ -4,7 +4,7 @@
 
 | Часть | Технология | Назначение |
 |---|---|---|
-| `database/` | MySQL / MariaDB | Схема БД и демонстрационные данные |
+| `www/database/` | MySQL / MariaDB | Схема БД и демонстрационные данные |
 | `www/` | PHP 8 (PDO) | Веб-интерфейс: вход, справочники, CRUD задач |
 | `mobile/` | RAD Studio (Delphi, FireMonkey) | Кросс-платформенное приложение для просмотра задач сотрудника |
 
@@ -36,8 +36,8 @@ v_tasks   -- представление: задача + проект + спис�
 Вариант Б — вручную через `mysql`:
 ```bash
 mysql -u root -p -e "CREATE DATABASE task_system CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
-mysql -u root -p task_system < database/schema.sql
-mysql -u root -p task_system < database/seed.sql
+mysql -u root -p task_system < www/database/schema.sql
+mysql -u root -p task_system < www/database/seed.sql
 ```
 
 Вариант В — Docker: `docker compose up -d` — поднимутся MySQL и веб-интерфейс

@@ -17,8 +17,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_check();
     try {
         $pdo = db();
-        $schema = file_get_contents(__DIR__ . '/../database/schema.sql');
-        $seed = file_get_contents(__DIR__ . '/../database/seed.sql');
+        $schema = file_get_contents(__DIR__ . '/database/schema.sql');
+        $seed = file_get_contents(__DIR__ . '/database/seed.sql');
         if ($schema === false || $seed === false) {
             throw new RuntimeException('Не найдены файлы database/schema.sql и database/seed.sql');
         }

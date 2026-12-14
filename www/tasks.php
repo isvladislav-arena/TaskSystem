@@ -151,8 +151,8 @@ include __DIR__ . '/includes/header.php';
     <table class="tbl">
       <thead>
         <tr>
-          <th>Наименование</th><th>Проект</th><th>Постановка</th><th>Срок (план)</th>
-          <th>Срок (факт)</th><th>Приоритет</th><th style="width:150px;">Выполнение</th><th>Ответственные</th><th></th>
+          <th>Наименование</th><th>Проект</th><th>Постановка</th><th>Срок<br>(план)</th>
+          <th>Срок<br>(факт)</th><th>Приоритет</th><th style="width:110px;">Выполнение</th><th>Ответственные</th><th></th>
         </tr>
       </thead>
       <tbody>
@@ -160,12 +160,12 @@ include __DIR__ . '/includes/header.php';
         <tr>
           <td><a class="row-title" href="task_view.php?id=<?= (int) $t['id'] ?>"><?= e($t['name']) ?></a></td>
           <td><?= e($t['project_name'] ?? '—') ?></td>
-          <td class="row-meta"><?= format_date($t['date_created']) ?></td>
-          <td class="row-meta">
+          <td class="row-meta c"><?= format_date($t['date_created']) ?></td>
+          <td class="row-meta c">
             <?= format_date($t['deadline_plan']) ?>
             <?php if (is_overdue($t)): ?><span class="badge badge-overdue">просрочено</span><?php endif; ?>
           </td>
-          <td class="row-meta"><?= format_date($t['deadline_fact']) ?></td>
+          <td class="row-meta c"><?= format_date($t['deadline_fact']) ?></td>
           <td><span class="badge <?= priority_class($t['priority']) ?>"><?= priority_label($t['priority']) ?></span></td>
           <td>
             <div style="display:flex; align-items:center; gap:8px;">

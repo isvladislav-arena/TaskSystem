@@ -167,6 +167,21 @@ include __DIR__ . '/includes/header.php';
   <form method="post" action="employee_form.php<?= $isEdit ? '?id=' . (int) $id : '' ?>" autocomplete="off" enctype="multipart/form-data">
     <?= csrf_field() ?>
     <div class="form-grid">
+      <div class="fld full fld-photo">
+        <div class="photo-edit">
+          <?php if (($emp['photo'] ?? '') !== ''): ?>
+            <img src="<?= e((string) employee_photo_url($emp)) ?>" alt="Фото сотрудника" class="photo-preview">
+          <?php endif; ?>
+          <div class="photo-side">
+            <span>Фото</span>
+            <input type="file" name="photo" accept="image/jpeg,image/png,image/webp">
+            <div class="row-meta">JPG, PNG или WEBP, до 5 МБ.</div>
+            <?php if (($emp['photo'] ?? '') !== ''): ?>
+              <label class="chk"><input type="checkbox" name="delete_photo" value="1"> удалить фото</label>
+            <?php endif; ?>
+          </div>
+        </div>
+      </div>
       <label class="fld full">
         <span class="req">Ф.И.О.</span>
         <input type="text" name="full_name" maxlength="200" value="<?= e($emp['full_name']) ?>" required>
@@ -191,17 +206,6 @@ include __DIR__ . '/includes/header.php';
         <span>Пароль <?= $isEdit ? '(оставьте пустым, чтобы не менять)' : '' ?></span>
         <input type="password" name="password" minlength="6" autocomplete="new-password">
       </label>
-      <div class="fld full">
-        <span>Фото</span>
-        <?php if (($emp['photo'] ?? '') !== ''): ?>
-          <div class="photo-edit">
-            <img src="<?= e((string) employee_photo_url($emp)) ?>" alt="Фото сотрудника" class="photo-preview">
-            <label class="chk"><input type="checkbox" name="delete_photo" value="1"> удалить фото</label>
-          </div>
-        <?php endif; ?>
-        <input type="file" name="photo" accept="image/jpeg,image/png,image/webp">
-        <div class="row-meta">JPG, PNG или WEBP, до 5 МБ.</div>
-      </div>
     </div>
 
     <div class="form-actions">
