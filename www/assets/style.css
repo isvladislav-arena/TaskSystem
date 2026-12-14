@@ -149,8 +149,8 @@ table.tbl { width: 100%; border-collapse: collapse; background: var(--card);
 
 /* --- Бейджи (зелёный / оранжевый / белый) --- */
 .badge {
-  display: inline-block; padding: 3px 10px; border-radius: 99px;
-  font-size: 12px; font-weight: 600; white-space: nowrap;
+  display: inline-block; padding: 3px 5px; border-radius: 99px;
+  font-size: 10px; font-weight: 600; white-space: nowrap;
 }
 .badge-low      { background: var(--primary-soft); color: var(--primary-dark); }
 .badge-medium   { background: #c9e4d6; color: #083f2a; }

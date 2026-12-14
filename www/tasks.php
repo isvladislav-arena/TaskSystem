@@ -150,7 +150,7 @@ include __DIR__ . '/includes/header.php';
   <?php else: ?>
     <table class="tbl tbl-tasks">
       <colgroup>
-        <col style="width:31%"><col style="width:13%"><col style="width:10%"><col style="width:10%">
+        <col style="width:30%"><col style="width:15%"><col style="width:10%"><col style="width:10%">
         <col style="width:10%"><col style="width:9%"><col style="width:9%"><col style="width:14%"><col style="width:4%">
       </colgroup>
       <thead>
