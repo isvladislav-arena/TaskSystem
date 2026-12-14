@@ -51,7 +51,7 @@ mysql -u root -p task_system < database/seed.sql
 ## 2. Веб-интерфейс (PHP)
 
 ### Требования
-- PHP 8.0+ с расширениями `pdo_mysql`, `mbstring`, `session`, `fileinfo`
+- PHP 8.0+ с расширениями `pdo_mysql`, `session`, `fileinfo` (`mbstring` необязателен — есть запасной вариант)
 - MySQL 5.7+ / MariaDB 10.3+
 - Веб-сервер Apache/nginx ИЛИ встроенный сервер PHP для проверки
 - Папка `www/photos/` с правом на запись (сюда загружаются фото сотрудников)

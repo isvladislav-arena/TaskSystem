@@ -165,6 +165,37 @@ function format_date(?string $d): string
     return $ts ? date('d.m.Y', $ts) : e($d);
 }
 
+/**
+ * Первый символ строки в верхнем регистре.
+ * Работает и без расширения mbstring (запасной вариант через str_replace).
+ */
+function utf8_char_upper(string $ch): string
+{
+    if ($ch === '') {
+        return '';
+    }
+    if (function_exists('mb_strtoupper')) {
+        return mb_strtoupper($ch, 'UTF-8');
+    }
+    $lower = ['а', 'б', 'в', 'г', 'д', 'е', 'ё', 'ж', 'з', 'и', 'й', 'к', 'л', 'м',
+              'н', 'о', 'п', 'р', 'с', 'т', 'у', 'ф', 'х', 'ц', 'ч', 'ш', 'щ', 'ъ',
+              'ы', 'ь', 'э', 'ю', 'я'];
+    $upper = ['А', 'Б', 'В', 'Г', 'Д', 'Е', 'Ё', 'Ж', 'З', 'И', 'Й', 'К', 'Л', 'М',
+              'Н', 'О', 'П', 'Р', 'С', 'Т', 'У', 'Ф', 'Х', 'Ц', 'Ч', 'Ш', 'Щ', 'Ъ',
+              'Ы', 'Ь', 'Э', 'Ю', 'Я'];
+    $up = str_replace($lower, $upper, $ch);
+    return $up !== '' ? $up : $ch;
+}
+
+/** Первый символ слова (без mbstring) */
+function utf8_first_char(string $word): string
+{
+    if (function_exists('mb_substr')) {
+        return mb_substr($word, 0, 1, 'UTF-8');
+    }
+    return preg_match('/^./us', $word, $m) ? $m[0] : '';
+}
+
 /** «Фамилия И.О.» из полного Ф.И.О. */
 function initials_name(?string $full): string
 {
@@ -173,6 +204,9 @@ function initials_name(?string $full): string
         return '';
     }
     $parts = preg_split('/\\s+/u', $full);
+    if ($parts === false) {
+        $parts = preg_split('/\\s+/', $full);
+    }
     $parts = array_values(array_filter($parts, static fn($w) => $w !== ''));
     if (!$parts) {
         return '';
@@ -180,9 +214,9 @@ function initials_name(?string $full): string
     $surname = array_shift($parts);
     $initials = '';
     foreach ($parts as $w) {
-        $ch = mb_substr($w, 0, 1);
+        $ch = utf8_first_char($w);
         if ($ch !== '') {
-            $initials .= mb_strtoupper($ch) . '.';
+            $initials .= utf8_char_upper($ch) . '.';
         }
     }
     return $initials !== '' ? $surname . ' ' . $initials : $surname;
@@ -213,10 +247,16 @@ function avatar_initials(?string $full): string
         return '?';
     }
     $parts = preg_split('/\\s+/u', $full);
+    if ($parts === false) {
+        $parts = preg_split('/\\s+/', $full);
+    }
     $parts = array_values(array_filter($parts, static fn($w) => $w !== ''));
     $out = '';
     foreach (array_slice($parts, 0, 2) as $w) {
-        $out .= mb_strtoupper(mb_substr($w, 0, 1));
+        $ch = utf8_first_char($w);
+        if ($ch !== '') {
+            $out .= utf8_char_upper($ch);
+        }
     }
     return $out !== '' ? $out : '?';
 }
