@@ -3,7 +3,7 @@ unit uModels;
 interface
 
 uses
-  System.SysUtils, FMX.Graphics;
+  System.SysUtils, System.UITypes, FMX.Graphics;
 
 type
   { Сотрудник (публичные данные, без пароля) }

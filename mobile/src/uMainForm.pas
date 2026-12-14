@@ -3,7 +3,7 @@ unit uMainForm;
 interface
 
 uses
-  System.SysUtils, System.Types, System.Classes, System.Generics.Collections,
+  System.SysUtils, System.Types, System.UITypes, System.Classes, System.Generics.Collections,
   System.Threading, System.IOUtils,
   FMX.Types, FMX.Controls, FMX.Forms, FMX.Graphics, FMX.StdCtrls,
   FMX.Edit, FMX.Layouts, FMX.ListView,
@@ -53,6 +53,7 @@ type
     function SessionPath: string;
     procedure ApplyFilterHighlight;
     procedure FillList(const ATasks: TArray<TTaskItem>);
+    procedure RefreshTasks(Sender: TObject);
   public
     constructor Create(AOwner: TComponent); override;
     destructor Destroy; override;

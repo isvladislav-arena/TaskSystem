@@ -186,7 +186,7 @@ begin
   try
     HTTP.ConnectionTimeout := 8000;
     HTTP.ResponseTimeout := 12000;
-    Resp := HTTP.Post(FBaseURL + '/logout.php', nil, nil, AuthHeaders);
+    Resp := HTTP.Post(FBaseURL + '/logout.php', TStream(nil), nil, AuthHeaders);
     Result := Resp.StatusCode = 200;
   except
     on E: Exception do
