@@ -131,6 +131,14 @@ curl http://server/api/tasks.php -H 'Authorization: Bearer <token>'
    есть папка `src` (в `.dproj` она уже прописана).
 3. Выберите платформу (Win32/Win64 — отладка, Android/iOS — устройство) и соберите (F9).
 
+> **Важно про `<ProjectVersion>`.** В `.dproj` стоит `<ProjectVersion>20.5</ProjectVersion>`
+> (и `<Version Value="20.5"/>`) — это идентификатор версии RAD Studio: 19.x — RAD Studio 11,
+> 20.1–20.3 — RAD Studio 12, 20.4–20.5 — RAD Studio 13. Если открыть проект в Studio другой
+> версии, IDE может падать при сохранении проекта (`Access violation` в `xmlrtlNNN.bpl`,
+> стек `Xml.XMLIniFile.FindXmlNodeOrAdd → NormalizeIdent → SaveFile`). В этом случае нужно
+> привести значение к версии вашей Studio (12.3 → `20.3`, 13.2 → `20.5`) или пересоздать
+> проект в вашей Studio через *File → New → Multi-Device Application*.
+
 ### Настройка адреса API
 В `uDM.pas` (`TDM.Create`):
 ```pascal
