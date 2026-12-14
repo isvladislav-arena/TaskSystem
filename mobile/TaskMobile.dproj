@@ -9,7 +9,7 @@
     <Platform Condition="'$(Platform)'==''">Win32</Platform>
     <TargetedPlatforms>1</TargetedPlatforms>
     <AppType>Application</AppType>
-    <ProjectVersion>19.5</ProjectVersion>
+    <ProjectVersion>20.5</ProjectVersion>
     <DCC_Namespace>Winapi;System.Win;Data.Win;Datasnap.Win;Web.Win;Soap.Win;Xml.Win;Bde;Vcl;Vcl.Imaging;Vcl.Touch;Vcl.Samples;Winapi;System;Xml;Data;Datasnap;Web;Soap;FMX;System.Bindings;Data.Bindings;FMX.Controls;FMX.Forms;FMX.Graphics;FMX.Dialogs;FMX.Types;FMX.StdCtrls;FMX.Edit;FMX.Layouts;FMX.ListView;FMX.TabControl;FMX.MultiResBitmap;FMX.Menus;FMX.ScrollBox;FMX.Styles</DCC_Namespace>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Config)'=='Base' or '$(Base)'!=''">
@@ -117,6 +117,6 @@
         <BuildAlgorithm Value="EmitCreateFormMethods">1</BuildAlgorithm>
       </BuildAlgorithms>
     </Borland.Project>
-    <Version Value="19.5"/>
+    <Version Value="20.5"/>
   </ProjectExtensions>
 </Project>
