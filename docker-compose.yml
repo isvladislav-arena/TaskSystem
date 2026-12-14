@@ -1,0 +1,42 @@
+# Развёртывание веб-интерфейса с базой данных одной командой:
+#   docker compose up -d
+# Затем откройте http://localhost:8080
+# (первый запуск выполняет database/install.php — создаёт таблицы и демо-данные)
+
+services:
+  db:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: task_system
+      MYSQL_USER: task_user
+      MYSQL_PASSWORD: task_pass
+    ports:
+      - "3306:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-proot"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  web:
+    image: php:8.3-apache
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      TASK_DB_HOST: db
+      TASK_DB_PORT: 3306
+      TASK_DB_NAME: task_system
+      TASK_DB_USER: task_user
+      TASK_DB_PASS: task_pass
+    ports:
+      - "8080:80"
+    volumes:
+      - ./www:/var/www/html
+    # Apache по умолчанию отдаёт /var/www/html; настройки БД читаются из env
+
+volumes:
+  db_data:

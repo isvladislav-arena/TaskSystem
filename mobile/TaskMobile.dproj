@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <ProjectGuid>{8F2A4C1E-3D5B-4A6E-9C7D-1B2E3F4A5C6D}</ProjectGuid>
+    <FrameworkType>FMX</FrameworkType>
+    <MainSource>TaskMobile.dpr</MainSource>
+    <Base>True</Base>
+    <Config Condition="'$(Config)'==''">Debug</Config>
+    <Platform Condition="'$(Platform)'==''">Win32</Platform>
+    <TargetedPlatforms>1</TargetedPlatforms>
+    <AppType>Application</AppType>
+    <ProjectVersion>19.5</ProjectVersion>
+    <DCC_Namespace>Winapi;System.Win;Data.Win;Datasnap.Win;Web.Win;Soap.Win;Xml.Win;Bde;Vcl;Vcl.Imaging;Vcl.Touch;Vcl.Samples;Winapi;System;Xml;Data;Datasnap;Web;Soap;FMX;System.Bindings;Data.Bindings;FMX.Controls;FMX.Forms;FMX.Graphics;FMX.Dialogs;FMX.Types;FMX.StdCtrls;FMX.Edit;FMX.Layouts;FMX.ListView;FMX.TabControl;FMX.ToolBar;FMX.MultiResBitmap;FMX.Menus;FMX.ScrollBox;FMX.Styles</DCC_Namespace>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Config)'=='Base' or '$(Base)'!=''">
+    <Base>true</Base>
+  </PropertyGroup>
+  <PropertyGroup Condition="('$(Base)'!='') and ('$(Config)'=='Debug')">
+    <Config>Debug</Config>
+    <Base>true</Base>
+    <CfgParent>Base</CfgParent>
+  </PropertyGroup>
+  <PropertyGroup Condition="('$(Base)'!='') and ('$(Config)'=='Release')">
+    <Config>Release</Config>
+    <Base>true</Base>
+    <CfgParent>Base</CfgParent>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Base)'=='true'">
+    <DCC_DcuOutput>.\$(Platform)\$(Config)</DCC_DcuOutput>
+    <DCC_ExeOutput>.\$(Platform)\$(Config)</DCC_ExeOutput>
+    <DCC_UnitSearchPath>src;$(DCC_UnitSearchPath)</DCC_UnitSearchPath>
+  </PropertyGroup>
+  <PropertyGroup Condition="('$(Base)'=='true') and ('$(Platform)'=='Win32')">
+    <DCC_Namespace>Winapi;System.Win;Data.Win;Datasnap.Win;Web.Win;Soap.Win;Xml.Win;Bde;Vcl;Vcl.Imaging;Vcl.Touch;Vcl.Samples;FMX;System.Bindings;Data.Bindings;FMX.Controls;FMX.Forms;FMX.Graphics;FMX.Dialogs;FMX.Types;FMX.StdCtrls;FMX.Edit;FMX.Layouts;FMX.ListView;FMX.TabControl;FMX.ToolBar;FMX.MultiResBitmap;FMX.Menus;FMX.ScrollBox;FMX.Styles;Winapi;System;Xml;Data;Datasnap;Web;Soap</DCC_Namespace>
+  </PropertyGroup>
+  <PropertyGroup Condition="('$(Base)'=='true') and ('$(Platform)'=='Win64')">
+    <DCC_Namespace>Winapi;System.Win;Data.Win;Datasnap.Win;Web.Win;Soap.Win;Xml.Win;Bde;Vcl;Vcl.Imaging;Vcl.Touch;Vcl.Samples;FMX;System.Bindings;Data.Bindings;FMX.Controls;FMX.Forms;FMX.Graphics;FMX.Dialogs;FMX.Types;FMX.StdCtrls;FMX.Edit;FMX.Layouts;FMX.ListView;FMX.TabControl;FMX.ToolBar;FMX.MultiResBitmap;FMX.Menus;FMX.ScrollBox;FMX.Styles;Winapi;System;Xml;Data;Datasnap;Web;Soap</DCC_Namespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <DelphiCompile Include="TaskMobile.dpr">
+      <MainSource>MainSource</MainSource>
+    </DelphiCompile>
+    <DCCReference Include="src\uModels.pas"/>
+    <DCCReference Include="src\uDM.pas">
+      <Form>DM</Form>
+      <FormType>dfm</FormType>
+      <DesignClass>TDataModule</DesignClass>
+    </DCCReference>
+    <DCCReference Include="src\uMainForm.pas">
+      <Form>MainForm</Form>
+      <FormType>fmx</FormType>
+    </DCCReference>
+    <DCCReference Include="src\uTaskDetailForm.pas">
+      <Form>TaskDetailForm</Form>
+      <FormType>fmx</FormType>
+    </DCCReference>
+    <DCCReference Include="src\MainForm.fmx">
+      <Form>MainForm</Form>
+      <FormType>fmx</FormType>
+    </DCCReference>
+    <DCCReference Include="src\TaskDetailForm.fmx">
+      <Form>TaskDetailForm</Form>
+      <FormType>fmx</FormType>
+    </DCCReference>
+    <BuildConfiguration Include="Debug">
+      <Key>Cfg_1</Key>
+      <CfgParent>Base</CfgParent>
+    </BuildConfiguration>
+    <BuildConfiguration Include="Release">
+      <Key>Cfg_2</Key>
+      <CfgParent>Base</CfgParent>
+    </BuildConfiguration>
+    <BuildConfiguration Include="Base">
+      <Key>Base</Key>
+    </BuildConfiguration>
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectPlatform Include="Win32">
+      <Key>Win32</Key>
+      <Order>1</Order>
+      <Active>True</Active>
+      <Visible>True</Visible>
+    </ProjectPlatform>
+    <ProjectPlatform Include="Win64">
+      <Key>Win64</Key>
+      <Order>2</Order>
+      <Active>True</Active>
+      <Visible>True</Visible>
+    </ProjectPlatform>
+    <ProjectPlatform Include="Android64">
+      <Key>Android64</Key>
+      <Order>3</Order>
+      <Active>True</Active>
+      <Visible>True</Visible>
+    </ProjectPlatform>
+    <ProjectPlatform Include="iOSDevice64">
+      <Key>iOSDevice64</Key>
+      <Order>4</Order>
+      <Active>True</Active>
+      <Visible>True</Visible>
+    </ProjectPlatform>
+    <ProjectPlatform Include="iOSSimulator">
+      <Key>iOSSimulator</Key>
+      <Order>5</Order>
+      <Active>True</Active>
+      <Visible>True</Visible>
+    </ProjectPlatform>
+  </ItemGroup>
+  <Import Project="$(BDS)\Bin\CodeGear.Delphi.Targets" Condition="Exists('$(BDS)\Bin\CodeGear.Delphi.Targets')"/>
+  <ProjectExtensions>
+    <Borland.ProjectType>Application</Borland.ProjectType>
+    <Borland.Project>
+      <Borland.Project>
+        <S value="TaskMobile"/>
+      </Borland.Project>
+      <BuildAlgorithms>
+        <BuildAlgorithm Value="EmitCreateFormMethods">1</BuildAlgorithm>
+      </BuildAlgorithms>
+    </Borland.Project>
+    <Version Value="19.5"/>
+  </ProjectExtensions>
+</Project>
