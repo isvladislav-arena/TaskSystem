@@ -3,7 +3,7 @@ unit uTaskDetailForm;
 interface
 
 uses
-  System.SysUtils, System.Types, System.UITypes, System.Classes,
+  System.SysUtils, System.Types, System.UITypes, System.Classes, System.StrUtils,
   FMX.Types, FMX.Controls, FMX.Forms, FMX.Graphics, FMX.StdCtrls,
   FMX.Layouts, FMX.ScrollBox,
   uModels;

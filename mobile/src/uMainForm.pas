@@ -4,7 +4,7 @@ interface
 
 uses
   System.SysUtils, System.Types, System.UITypes, System.Classes, System.Generics.Collections,
-  System.Threading, System.IOUtils,
+  System.Threading, System.IOUtils, System.StrUtils,
   FMX.Types, FMX.Controls, FMX.Forms, FMX.Graphics, FMX.StdCtrls,
   FMX.Edit, FMX.Layouts, FMX.ListView,
   uModels, uDM, uTaskDetailForm;
