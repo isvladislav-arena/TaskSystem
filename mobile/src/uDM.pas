@@ -4,6 +4,7 @@ interface
 
 uses
   System.SysUtils, System.Classes, System.JSON, System.Net.HttpClient,
+  System.Net.URLClient,
   uModels;
 
 type
@@ -17,7 +18,7 @@ type
     FToken: string;
     FEmployee: TEmployeeInfo;
     FBaseURL: string;
-    function AuthHeaders: TArray<TNetHeader>;
+    function AuthHeaders: TArray<TNameValuePair>;
   public
     constructor Create(AOwner: TComponent); override;
 
@@ -95,11 +96,11 @@ begin
   FillChar(FEmployee, SizeOf(FEmployee), 0);
 end;
 
-function TDM.AuthHeaders: TArray<TNetHeader>;
+function TDM.AuthHeaders: TArray<TNameValuePair>;
 begin
   Result := [];
   if FToken <> '' then
-    Result := [TNetHeader.Create('Authorization', 'Bearer ' + FToken)];
+    Result := [TNameValuePair.Create('Authorization', 'Bearer ' + FToken)];
 end;
 
 function TDM.Login(const ALogin, APassword: string; out AError: string): Boolean;
@@ -126,7 +127,7 @@ begin
       TEncoding.UTF8);
     try
       Resp := HTTP.Post(FBaseURL + '/login.php', Body, nil,
-        [TNetHeader.Create('Content-Type', 'application/json')]);
+        [TNameValuePair.Create('Content-Type', 'application/json')]);
     finally
       Body.Free;
     end;

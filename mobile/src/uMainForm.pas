@@ -34,7 +34,7 @@ type
     FEditLogin: TEdit;
     FEditPassword: TEdit;
     FBtnLogin: TButton;
-    FBusy: TActivityIndicator;
+    FBusy: TAniIndicator;
     FLoginErrorLabel: TLabel;
 
     procedure BuildUI;
@@ -249,12 +249,12 @@ begin
   FLoginErrorLabel.TextSettings.WordWrap := True;
   FLoginErrorLabel.StyledSettings := [];
 
-  FBusy := TActivityIndicator.Create(Self);
+  FBusy := TAniIndicator.Create(Self);
   FBusy.Parent := FLoginPanel;
   FBusy.Align := TAlignLayout.Center;
   FBusy.Width := 40;
   FBusy.Height := 40;
-  FBusy.Animate := False;
+  FBusy.Enabled := False;
   FBusy.Visible := False;
 
   ApplyFilterHighlight;
@@ -500,7 +500,7 @@ begin
   FBtnLogin.Enabled := not ABusy;
   FBtnRefresh.Enabled := not ABusy;
   FBtnExit.Enabled := not ABusy;
-  FBusy.Animate := ABusy;
+  FBusy.Enabled := ABusy;
   FBusy.Visible := ABusy;
 end;
 

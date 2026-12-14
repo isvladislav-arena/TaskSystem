@@ -54,11 +54,11 @@
       <Form>TaskDetailForm</Form>
       <FormType>fmx</FormType>
     </DCCReference>
-    <DCCReference Include="src\MainForm.fmx">
+    <DCCReference Include="src\uMainForm.fmx">
       <Form>MainForm</Form>
       <FormType>fmx</FormType>
     </DCCReference>
-    <DCCReference Include="src\TaskDetailForm.fmx">
+    <DCCReference Include="src\uTaskDetailForm.fmx">
       <Form>TaskDetailForm</Form>
       <FormType>fmx</FormType>
     </DCCReference>
