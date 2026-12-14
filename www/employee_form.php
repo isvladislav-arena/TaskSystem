@@ -103,28 +103,40 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
 
             // Сохраняем / удаляем фото
+            $photoError = '';
             $photoDir = __DIR__ . '/photos';
-            if (!is_dir($photoDir)) {
-                @mkdir($photoDir, 0770, true);
+            if ($photoExt !== null) {
+                if (!is_dir($photoDir) && !@mkdir($photoDir, 0770, true)) {
+                    $photoError = 'Не удалось создать папку photos. Проверьте права доступа.';
+                } elseif (!is_writable($photoDir)) {
+                    $photoError = 'Папка photos недоступна для записи. Проверьте права доступа.';
+                }
             }
             $oldPhoto = (string) ($emp['photo'] ?? '');
-            if ($photoExt !== null) {
+            if ($photoError === '' && $photoExt !== null) {
                 $name = 'e' . $id . '.' . $photoExt;
-                if (move_uploaded_file($_FILES['photo']['tmp_name'], $photoDir . '/' . $name)) {
+                $dest = $photoDir . '/' . $name;
+                if (!move_uploaded_file($_FILES['photo']['tmp_name'], $dest)) {
+                    $photoError = 'Не удалось сохранить фото. Проверьте права на запись в папку photos.';
+                } else {
                     db()->prepare('UPDATE employees SET photo=? WHERE id=?')->execute([$name, $id]);
                     if ($oldPhoto !== '' && $oldPhoto !== $name && is_file($photoDir . '/' . $oldPhoto)) {
                         @unlink($photoDir . '/' . $oldPhoto);
                     }
                 }
-            } elseif ($deletePhoto && $oldPhoto !== '') {
+            } elseif ($photoError === '' && $deletePhoto && $oldPhoto !== '') {
                 if (is_file($photoDir . '/' . $oldPhoto)) {
                     @unlink($photoDir . '/' . $oldPhoto);
                 }
                 db()->prepare('UPDATE employees SET photo=? WHERE id=?')->execute(['', $id]);
             }
 
-            set_flash('success', $isEdit ? 'Данные сотрудника обновлены.' : 'Сотрудник добавлен.');
-            redirect('employees.php');
+            if ($photoError !== '') {
+                $errors[] = $photoError;
+            } else {
+                set_flash('success', $isEdit ? 'Данные сотрудника обновлены.' : 'Сотрудник добавлен.');
+                redirect('employees.php');
+            }
         } catch (Throwable $ex) {
             $errors[] = 'Ошибка базы данных: ' . $ex->getMessage();
         }

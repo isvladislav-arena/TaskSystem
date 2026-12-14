@@ -266,7 +266,8 @@ function employee_photo_url(array $emp): ?string
 {
     $f = (string) ($emp['photo'] ?? '');
     if ($f !== '' && is_file(__DIR__ . '/photos/' . $f)) {
-        return 'photos/' . $f . '?v=' . substr(md5_file(__DIR__ . '/photos/' . $f), 0, 6);
+        return 'photo.php?f=' . rawurlencode($f)
+            . '&v=' . substr(md5_file(__DIR__ . '/photos/' . $f), 0, 6);
     }
     return null;
 }

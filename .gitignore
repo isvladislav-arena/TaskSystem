@@ -1,0 +1,8 @@
+# Сессии и служебные файлы
+www/sessions/
+www/photos/*
+!www/photos/index.html
+
+# Логи и временные файлы
+*.log
+.DS_Store
