@@ -156,7 +156,7 @@ include __DIR__ . '/includes/header.php';
       <thead>
         <tr>
           <th>Наименование</th><th>Проект</th><th class="c">Постановка</th><th class="c">Срок<br>(план)</th>
-          <th class="c">Срок<br>(факт)</th><th class="c">Приоритет</th><th>Выполнение</th><th>Ответственные</th><th></th>
+          <th class="c">Срок<br>(факт)</th><th class="c">Приоритет</th><th class="c">Выполнение</th><th class="c">Ответственные</th><th></th>
         </tr>
       </thead>
       <tbody>
@@ -170,14 +170,14 @@ include __DIR__ . '/includes/header.php';
             <?php if (is_overdue($t)): ?><span class="badge badge-overdue">просрочено</span><?php endif; ?>
           </td>
           <td class="row-meta c"><?= format_date($t['deadline_fact']) ?></td>
-          <td><span class="badge <?= priority_class($t['priority']) ?>"><?= priority_label($t['priority']) ?></span></td>
-          <td>
-            <div style="display:flex; align-items:center; gap:8px;">
+          <td class="c"><span class="badge <?= priority_class($t['priority']) ?>"><?= priority_label($t['priority']) ?></span></td>
+          <td class="c">
+            <div style="display:flex; align-items:center; justify-content:center; gap:6px;">
               <div class="progress <?= (int) $t['progress'] >= 100 ? 'done' : '' ?>"><i style="width:<?= (int) $t['progress'] ?>%"></i></div>
-              <span class="row-meta"><?= (int) $t['progress'] ?>%</span>
+              <span class="row-meta nowrap"><?= (int) $t['progress'] ?>%</span>
             </div>
           </td>
-          <td class="row-meta"><?= e(initials_list($t['employees']) ?: '—') ?></td>
+          <td class="row-meta c"><?= e(initials_list($t['employees']) ?: '—') ?></td>
           <td style="white-space:nowrap;">
             <a href="task_form.php?id=<?= (int) $t['id'] ?>" class="btn btn-sm btn-ghost">Изменить</a>
           </td>
