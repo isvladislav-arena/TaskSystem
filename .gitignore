@@ -7,3 +7,4 @@ www/photos/*
 *.log
 .DS_Store
 *.dcu
+*.local
