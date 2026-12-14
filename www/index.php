@@ -64,7 +64,7 @@ include __DIR__ . '/includes/header.php';
     <div class="empty">Просроченных задач нет 🎉</div>
   <?php else: ?>
     <table class="tbl">
-      <thead><tr><th>Задача</th><th>Проект</th><th>Срок (план)</th><th>Прогресс</th><th>Ответственные</th></tr></thead>
+      <thead><tr><th>Задача</th><th>Проект</th><th class="c">Срок (план)</th><th class="c">Прогресс</th><th>Ответственные</th></tr></thead>
       <tbody>
       <?php foreach ($overdueTasks as $t): ?>
         <tr>
@@ -91,7 +91,7 @@ include __DIR__ . '/includes/header.php';
     <div class="empty">Активных задач нет.</div>
   <?php else: ?>
     <table class="tbl">
-      <thead><tr><th>Задача</th><th>Проект</th><th>Срок (план)</th><th>Приоритет</th><th>Прогресс</th></tr></thead>
+      <thead><tr><th>Задача</th><th>Проект</th><th class="c">Срок (план)</th><th class="c">Приоритет</th><th class="c">Прогресс</th></tr></thead>
       <tbody>
       <?php foreach ($upcomingTasks as $t): ?>
         <tr>
