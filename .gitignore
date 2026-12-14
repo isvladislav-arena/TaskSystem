@@ -6,3 +6,4 @@ www/photos/*
 # Логи и временные файлы
 *.log
 .DS_Store
+*.dcu
