@@ -64,20 +64,20 @@ include __DIR__ . '/includes/header.php';
     <div class="empty">Просроченных задач нет 🎉</div>
   <?php else: ?>
     <table class="tbl">
-      <thead><tr><th>Задача</th><th>Проект</th><th class="c">Срок (план)</th><th class="c">Прогресс</th><th>Ответственные</th></tr></thead>
+      <thead><tr><th>Задача</th><th>Проект</th><th class="c">Срок (план)</th><th class="c">Прогресс</th><th class="c">Ответственные</th></tr></thead>
       <tbody>
       <?php foreach ($overdueTasks as $t): ?>
         <tr>
           <td><a class="row-title" href="task_view.php?id=<?= (int) $t['id'] ?>"><?= e($t['name']) ?></a></td>
           <td><?= e($t['project_name'] ?? '—') ?></td>
-          <td><span class="badge badge-overdue">просрочено · <?= format_date($t['deadline_plan']) ?></span></td>
-          <td>
-            <div style="display:flex; align-items:center; gap:8px;">
+          <td class="c"><span class="badge badge-overdue">просрочено · <?= format_date($t['deadline_plan']) ?></span></td>
+          <td class="c">
+            <div style="display:flex; align-items:center; justify-content:center; gap:8px;">
               <div class="progress" style="width:80px;"><i style="width:<?= (int) $t['progress'] ?>%"></i></div>
-              <span class="row-meta"><?= (int) $t['progress'] ?>%</span>
+              <span class="row-meta nowrap"><?= (int) $t['progress'] ?>%</span>
             </div>
           </td>
-          <td class="row-meta"><?= e(initials_list($t['employees']) ?: '—') ?></td>
+          <td class="row-meta c"><?= e(initials_list($t['employees']) ?: '—') ?></td>
         </tr>
       <?php endforeach; ?>
       </tbody>
@@ -97,12 +97,12 @@ include __DIR__ . '/includes/header.php';
         <tr>
           <td><a class="row-title" href="task_view.php?id=<?= (int) $t['id'] ?>"><?= e($t['name']) ?></a></td>
           <td><?= e($t['project_name'] ?? '—') ?></td>
-          <td class="row-meta"><?= format_date($t['deadline_plan']) ?></td>
-          <td><span class="badge <?= priority_class($t['priority']) ?>"><?= priority_label($t['priority']) ?></span></td>
-          <td>
-            <div style="display:flex; align-items:center; gap:8px;">
+          <td class="row-meta c nowrap"><?= format_date($t['deadline_plan']) ?></td>
+          <td class="c"><span class="badge <?= priority_class($t['priority']) ?>"><?= priority_label($t['priority']) ?></span></td>
+          <td class="c">
+            <div style="display:flex; align-items:center; justify-content:center; gap:8px;">
               <div class="progress" style="width:80px;"><i style="width:<?= (int) $t['progress'] ?>%"></i></div>
-              <span class="row-meta"><?= (int) $t['progress'] ?>%</span>
+              <span class="row-meta nowrap"><?= (int) $t['progress'] ?>%</span>
             </div>
           </td>
         </tr>
