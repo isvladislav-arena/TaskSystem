@@ -149,10 +149,14 @@ include __DIR__ . '/includes/header.php';
     <div class="empty">Задачи не найдены. <a href="task_form.php">Добавить задачу</a></div>
   <?php else: ?>
     <table class="tbl tbl-tasks">
+      <colgroup>
+        <col style="width:31%"><col style="width:13%"><col style="width:10%"><col style="width:10%">
+        <col style="width:10%"><col style="width:9%"><col style="width:9%"><col style="width:14%"><col style="width:4%">
+      </colgroup>
       <thead>
         <tr>
           <th>Наименование</th><th>Проект</th><th class="c">Постановка</th><th class="c">Срок<br>(план)</th>
-          <th class="c">Срок<br>(факт)</th><th>Приоритет</th><th style="width:88px;">Выполнение</th><th>Ответственные</th><th></th>
+          <th class="c">Срок<br>(факт)</th><th class="c">Приоритет</th><th>Выполнение</th><th>Ответственные</th><th></th>
         </tr>
       </thead>
       <tbody>

@@ -117,8 +117,8 @@ a:hover { text-decoration: underline; }
 
 /* --- Таблицы --- */
 table.tbl { width: 100%; border-collapse: collapse; background: var(--card);
-  border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); }
-.tbl th, .tbl td { padding: 11px 12px; text-align: left; border-bottom: 1px solid var(--line); vertical-align: top; color: var(--ink); }
+  border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); table-layout: fixed; }
+.tbl th, .tbl td { padding: 11px 12px; text-align: left; border-bottom: 1px solid var(--line); vertical-align: top; color: var(--ink); overflow-wrap: anywhere; }
 .tbl th { background: var(--primary-soft); font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--primary-dark); font-weight: 700; }
 .tbl tr:last-child td { border-bottom: none; }
 .tbl tr:hover td { background: #f2f8f4; }
