@@ -122,7 +122,8 @@ table.tbl { width: 100%; border-collapse: collapse; background: var(--card);
 .tbl th { background: var(--primary-soft); font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--primary-dark); font-weight: 700; }
 .tbl tr:last-child td { border-bottom: none; }
 .tbl tr:hover td { background: #f2f8f4; }
-.tbl td.c { text-align: center; }
+.tbl td.c, .tbl th.c { text-align: center; }
+.tbl-tasks { max-width: 1200px; }
 .row-title { font-weight: 600; color: var(--ink); }
 .row-meta { color: var(--muted); font-size: 13px; }
 .nowrap { white-space: nowrap; }

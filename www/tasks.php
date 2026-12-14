@@ -148,11 +148,11 @@ include __DIR__ . '/includes/header.php';
   <?php if (!$tasks): ?>
     <div class="empty">Задачи не найдены. <a href="task_form.php">Добавить задачу</a></div>
   <?php else: ?>
-    <table class="tbl">
+    <table class="tbl tbl-tasks">
       <thead>
         <tr>
-          <th>Наименование</th><th>Проект</th><th>Постановка</th><th>Срок<br>(план)</th>
-          <th>Срок<br>(факт)</th><th>Приоритет</th><th style="width:110px;">Выполнение</th><th>Ответственные</th><th></th>
+          <th>Наименование</th><th>Проект</th><th class="c">Постановка</th><th class="c">Срок<br>(план)</th>
+          <th class="c">Срок<br>(факт)</th><th>Приоритет</th><th style="width:88px;">Выполнение</th><th>Ответственные</th><th></th>
         </tr>
       </thead>
       <tbody>
