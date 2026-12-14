@@ -171,12 +171,7 @@ include __DIR__ . '/includes/header.php';
           </td>
           <td class="row-meta c"><?= format_date($t['deadline_fact']) ?></td>
           <td class="c"><span class="badge <?= priority_class($t['priority']) ?>"><?= priority_label($t['priority']) ?></span></td>
-          <td class="c">
-            <div style="display:flex; align-items:center; justify-content:center; gap:6px;">
-              <div class="progress <?= (int) $t['progress'] >= 100 ? 'done' : '' ?>"><i style="width:<?= (int) $t['progress'] ?>%"></i></div>
-              <span class="row-meta nowrap"><?= (int) $t['progress'] ?>%</span>
-            </div>
-          </td>
+          <td class="c nowrap"><b><?= (int) $t['progress'] ?></b></td>
           <td class="row-meta c"><?= e(initials_list($t['employees']) ?: '—') ?></td>
           <td style="white-space:nowrap;">
             <a href="task_form.php?id=<?= (int) $t['id'] ?>" class="btn btn-sm btn-ghost">Изменить</a>
