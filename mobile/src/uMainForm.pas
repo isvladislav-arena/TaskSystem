@@ -14,12 +14,10 @@ uses
 type
   TMainForm = class(TForm)
   published
-    { Обработчики и компоненты, на которые ссылается uMainForm.fmx.
+    { Компоненты и обработчики, на которые ссылается uMainForm.fmx.
       Стриминг связывает только опубликованные члены: иначе обработчики
       не находятся (EReadError «Invalid property value»), а компоненты
       остаются nil (Access Violation при первом обращении). }
-    procedure FormCreate(Sender: TObject);
-    procedure ListClick(Sender: TObject);
 
     { Шапка }
     HeaderRect: TRectangle;
@@ -59,6 +57,10 @@ type
     LblLogin: TLabel;
     LoginErrorLabel: TLabel;
     Busy: TAniIndicator;
+
+    { Обработчики }
+    procedure FormCreate(Sender: TObject);
+    procedure ListClick(Sender: TObject);
   private
     FDM: TDM;
     FFilter: string;            // active | done | all

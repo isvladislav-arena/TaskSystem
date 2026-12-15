@@ -13,7 +13,6 @@ type
   published
     { Компоненты и обработчик из uTaskDetailForm.fmx — только published:
       иначе ридер не свяжет их с формой (nil → Access Violation). }
-    procedure FormCreate(Sender: TObject);
 
     HeaderRect: TRectangle;
     LogoLabel: TLabel;
@@ -37,6 +36,9 @@ type
     FFact: TLabel;
     FEmployees: TLabel;
     FDescription: TLabel;
+
+    { Обработчики }
+    procedure FormCreate(Sender: TObject);
   private
     FTask: TTaskItem;
     procedure DoCloseForm(Sender: TObject);
