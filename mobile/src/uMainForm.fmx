@@ -276,19 +276,6 @@
     TabOrder = 0
     DisableFocusEffect = True
     ItemAppearance.ItemHeight = 76.000000000000000000
-    ItemAppearanceObjects.ItemObjects.ObjectsCollection = <
-      item
-        AppearanceObjectName = 'Text'
-        AppearanceClassName = 'TTextObjectAppearance'
-        Appearance.Height = 76.000000000000000000
-        Appearance.VertAlign = Center
-      end
-      item
-        AppearanceObjectName = 'Detail'
-        AppearanceClassName = 'TTextObjectAppearance'
-        Appearance.Height = 76.000000000000000000
-        Appearance.VertAlign = Center
-      end>
     OnClick = ListClick
   end
   object StatusLabel: TLabel
