@@ -125,55 +125,59 @@ begin
   Emp := nil;
   HTTP := THTTPClient.Create;
   try
-    HTTP.ConnectionTimeout := 10000;
-    HTTP.ResponseTimeout := 20000;
-
-    Body := TStringStream.Create(
-      Format('{"login":%s,"password":%s}',
-        [TJSONString.Create(ALogin).ToJSON, TJSONString.Create(APassword).ToJSON]),
-      TEncoding.UTF8);
     try
-      Resp := HTTP.Post(FBaseURL + '/login.php', Body, nil,
-        [TNameValuePair.Create('Content-Type', 'application/json')]);
-    finally
-      Body.Free;
-    end;
+      HTTP.ConnectionTimeout := 10000;
+      HTTP.ResponseTimeout := 20000;
 
-    if Resp.StatusCode <> 200 then
-    begin
-      AError := Format('Ошибка сервера (HTTP %d)', [Resp.StatusCode]);
-      Exit;
-    end;
+      Body := TStringStream.Create(
+        Format('{"login":%s,"password":%s}',
+          [TJSONString.Create(ALogin).ToJSON, TJSONString.Create(APassword).ToJSON]),
+        TEncoding.UTF8);
+      try
+        Resp := HTTP.Post(FBaseURL + '/login.php', Body, nil,
+          [TNameValuePair.Create('Content-Type', 'application/json')]);
+      finally
+        Body.Free;
+      end;
 
-    Root := TJSONObject.ParseJSONValue(Resp.ContentAsString(TEncoding.UTF8)) as TJSONObject;
-    try
-      Ok := False;
-      if Root <> nil then
-        Root.TryGetValue<Boolean>('ok', Ok);
-      if (Root = nil) or not Ok then
+      if Resp.StatusCode <> 200 then
       begin
-        AError := JsonStr(Root, 'error');
-        if AError = '' then
-          AError := 'Неверный логин или пароль.';
+        AError := Format('Ошибка сервера (HTTP %d)', [Resp.StatusCode]);
         Exit;
       end;
 
-      Data := Root.GetValue('data') as TJSONObject;
-      FToken := JsonStr(Data, 'token');
-      Emp := Data.GetValue('employee') as TJSONObject;
-      FEmployee.Id := JsonInt(Emp, 'id');
-      FEmployee.FullName := JsonStr(Emp, 'full_name');
-      FEmployee.Position := JsonStr(Emp, 'position');
-      FEmployee.Phone := JsonStr(Emp, 'phone');
-      FEmployee.Email := JsonStr(Emp, 'email');
-      FEmployee.Login := JsonStr(Emp, 'login');
-      Result := True;
-    finally
-      Root.Free;
+      Root := TJSONObject.ParseJSONValue(Resp.ContentAsString(TEncoding.UTF8)) as TJSONObject;
+      try
+        Ok := False;
+        if Root <> nil then
+          Root.TryGetValue<Boolean>('ok', Ok);
+        if (Root = nil) or not Ok then
+        begin
+          AError := JsonStr(Root, 'error');
+          if AError = '' then
+            AError := 'Неверный логин или пароль.';
+          Exit;
+        end;
+
+        Data := Root.GetValue('data') as TJSONObject;
+        FToken := JsonStr(Data, 'token');
+        Emp := Data.GetValue('employee') as TJSONObject;
+        FEmployee.Id := JsonInt(Emp, 'id');
+        FEmployee.FullName := JsonStr(Emp, 'full_name');
+        FEmployee.Position := JsonStr(Emp, 'position');
+        FEmployee.Phone := JsonStr(Emp, 'phone');
+        FEmployee.Email := JsonStr(Emp, 'email');
+        FEmployee.Login := JsonStr(Emp, 'login');
+        Result := True;
+      finally
+        Root.Free;
+      end;
+    except
+      on E: Exception do
+        AError := 'Нет соединения: ' + E.Message;
     end;
-  except
-    on E: Exception do
-      AError := 'Нет соединения: ' + E.Message;
+  finally
+    HTTP.Free;
   end;
 end;
 
@@ -191,13 +195,17 @@ begin
   end;
   HTTP := THTTPClient.Create;
   try
-    HTTP.ConnectionTimeout := 8000;
-    HTTP.ResponseTimeout := 12000;
-    Resp := HTTP.Post(FBaseURL + '/logout.php', TStream(nil), nil, AuthHeaders);
-    Result := Resp.StatusCode = 200;
-  except
-    on E: Exception do
-      AError := E.Message;
+    try
+      HTTP.ConnectionTimeout := 8000;
+      HTTP.ResponseTimeout := 12000;
+      Resp := HTTP.Post(FBaseURL + '/logout.php', TStream(nil), nil, AuthHeaders);
+      Result := Resp.StatusCode = 200;
+    except
+      on E: Exception do
+        AError := E.Message;
+    end;
+  finally
+    HTTP.Free;
   end;
   FToken := '';
 end;
@@ -217,40 +225,44 @@ begin
   SetLength(ATasks, 0);
   HTTP := THTTPClient.Create;
   try
-    HTTP.ConnectionTimeout := 10000;
-    HTTP.ResponseTimeout := 20000;
-    Resp := HTTP.Get(FBaseURL + '/tasks.php?status=' + AStatus, nil, AuthHeaders);
-    if Resp.StatusCode <> 200 then
-    begin
-      AError := Format('Ошибка сервера (HTTP %d)', [Resp.StatusCode]);
-      Exit;
-    end;
-
-    Root := TJSONObject.ParseJSONValue(Resp.ContentAsString(TEncoding.UTF8)) as TJSONObject;
     try
-      Ok := False;
-      if Root <> nil then
-        Root.TryGetValue<Boolean>('ok', Ok);
-      if (Root = nil) or not Ok then
+      HTTP.ConnectionTimeout := 10000;
+      HTTP.ResponseTimeout := 20000;
+      Resp := HTTP.Get(FBaseURL + '/tasks.php?status=' + AStatus, nil, AuthHeaders);
+      if Resp.StatusCode <> 200 then
       begin
-        AError := JsonStr(Root, 'error');
+        AError := Format('Ошибка сервера (HTTP %d)', [Resp.StatusCode]);
         Exit;
       end;
-      Data := Root.GetValue('data') as TJSONObject;
-      Arr := Data.GetValue('tasks') as TJSONArray;
-      if Arr <> nil then
-      begin
-        SetLength(ATasks, Arr.Count);
-        for I := 0 to Arr.Count - 1 do
-          ATasks[I] := ParseTask(Arr.Items[I] as TJSONObject);
+
+      Root := TJSONObject.ParseJSONValue(Resp.ContentAsString(TEncoding.UTF8)) as TJSONObject;
+      try
+        Ok := False;
+        if Root <> nil then
+          Root.TryGetValue<Boolean>('ok', Ok);
+        if (Root = nil) or not Ok then
+        begin
+          AError := JsonStr(Root, 'error');
+          Exit;
+        end;
+        Data := Root.GetValue('data') as TJSONObject;
+        Arr := Data.GetValue('tasks') as TJSONArray;
+        if Arr <> nil then
+        begin
+          SetLength(ATasks, Arr.Count);
+          for I := 0 to Arr.Count - 1 do
+            ATasks[I] := ParseTask(Arr.Items[I] as TJSONObject);
+        end;
+        Result := True;
+      finally
+        Root.Free;
       end;
-      Result := True;
-    finally
-      Root.Free;
+    except
+      on E: Exception do
+        AError := 'Нет соединения: ' + E.Message;
     end;
-  except
-    on E: Exception do
-      AError := 'Нет соединения: ' + E.Message;
+  finally
+    HTTP.Free;
   end;
 end;
 
@@ -266,33 +278,37 @@ begin
   AError := '';
   HTTP := THTTPClient.Create;
   try
-    HTTP.ConnectionTimeout := 10000;
-    HTTP.ResponseTimeout := 20000;
-    Resp := HTTP.Get(FBaseURL + '/tasks.php?id=' + AId.ToString, nil, AuthHeaders);
-    if Resp.StatusCode <> 200 then
-    begin
-      AError := Format('Ошибка сервера (HTTP %d)', [Resp.StatusCode]);
-      Exit;
-    end;
-    Root := TJSONObject.ParseJSONValue(Resp.ContentAsString(TEncoding.UTF8)) as TJSONObject;
     try
-      Ok := False;
-      if Root <> nil then
-        Root.TryGetValue<Boolean>('ok', Ok);
-      if (Root = nil) or not Ok then
+      HTTP.ConnectionTimeout := 10000;
+      HTTP.ResponseTimeout := 20000;
+      Resp := HTTP.Get(FBaseURL + '/tasks.php?id=' + AId.ToString, nil, AuthHeaders);
+      if Resp.StatusCode <> 200 then
       begin
-        AError := JsonStr(Root, 'error');
+        AError := Format('Ошибка сервера (HTTP %d)', [Resp.StatusCode]);
         Exit;
       end;
-      Data := Root.GetValue('data') as TJSONObject;
-      ATask := ParseTask(Data);
-      Result := True;
-    finally
-      Root.Free;
+      Root := TJSONObject.ParseJSONValue(Resp.ContentAsString(TEncoding.UTF8)) as TJSONObject;
+      try
+        Ok := False;
+        if Root <> nil then
+          Root.TryGetValue<Boolean>('ok', Ok);
+        if (Root = nil) or not Ok then
+        begin
+          AError := JsonStr(Root, 'error');
+          Exit;
+        end;
+        Data := Root.GetValue('data') as TJSONObject;
+        ATask := ParseTask(Data);
+        Result := True;
+      finally
+        Root.Free;
+      end;
+    except
+      on E: Exception do
+        AError := 'Нет соединения: ' + E.Message;
     end;
-  except
-    on E: Exception do
-      AError := 'Нет соединения: ' + E.Message;
+  finally
+    HTTP.Free;
   end;
 end;
 
