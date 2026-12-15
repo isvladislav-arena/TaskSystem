@@ -8,6 +8,8 @@ uses
   uMainForm in 'src\uMainForm.pas' {MainForm: TForm},
   uTaskDetailForm in 'src\uTaskDetailForm.pas' {TaskDetailForm: TForm};
 
+{$R *.res}
+
 begin
   Application.Initialize;
   Application.CreateForm(TMainForm, MainForm);

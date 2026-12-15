@@ -38,6 +38,14 @@
     <Icon_MainIcon>AppIcon.ico</Icon_MainIcon>
     <DCC_Namespace>Winapi;System.Win;Data.Win;Datasnap.Win;Web.Win;Soap.Win;Xml.Win;Bde;Vcl;Vcl.Imaging;Vcl.Touch;Vcl.Samples;FMX;System.Bindings;Data.Bindings;FMX.Controls;FMX.Forms;FMX.Graphics;FMX.Dialogs;FMX.Types;FMX.StdCtrls;FMX.Edit;FMX.Layouts;FMX.ListView;FMX.TabControl;FMX.MultiResBitmap;FMX.Menus;FMX.ScrollBox;FMX.Styles;Winapi;System;Xml;Data;Datasnap;Web;Soap</DCC_Namespace>
   </PropertyGroup>
+  <PropertyGroup Condition="('$(Base)'=='true') and ('$(Platform)'=='Android64')">
+    <Android_LauncherIcon36>icons\android\mipmap-mdpi\ic_launcher.png</Android_LauncherIcon36>
+    <Android_LauncherIcon48>icons\android\mipmap-mdpi\ic_launcher.png</Android_LauncherIcon48>
+    <Android_LauncherIcon72>icons\android\mipmap-hdpi\ic_launcher.png</Android_LauncherIcon72>
+    <Android_LauncherIcon96>icons\android\mipmap-xhdpi\ic_launcher.png</Android_LauncherIcon96>
+    <Android_LauncherIcon144>icons\android\mipmap-xxhdpi\ic_launcher.png</Android_LauncherIcon144>
+    <Android_LauncherIcon192>icons\android\mipmap-xxxhdpi\ic_launcher.png</Android_LauncherIcon192>
+  </PropertyGroup>
   <ItemGroup>
     <DelphiCompile Include="TaskMobile.dpr">
       <MainSource>MainSource</MainSource>

@@ -141,12 +141,15 @@ mobile/icons/android/
 - **Windows:** иконка подключена в `TaskMobile.dproj` тегом
   `<Icon_MainIcon>AppIcon.ico</Icon_MainIcon>` для платформ Win32 и Win64 — она
   попадёт в `.exe` при сборке. Файл `mobile/AppIcon.ico` должен лежать рядом с
-  проектом (путь именно `AppIcon.ico`, без подпапок).
-- **Android:** иконки нужно положить в папку деплоя проекта
-  (`mobile\<проект>\Android64\Debug\<проект>\res\mipmap-*`) либо прописать в
+  проектом (путь именно `AppIcon.ico`, без подпапок). В `TaskMobile.dpr` для этого
+  подключён ресурс `{$R *.res}` — IDE формирует `TaskMobile.res` из иконки и вшивает
+  её в `.exe`.
+- **Android:** иконки уже прописаны в `TaskMobile.dproj` тегами
+  `<Android_LauncherIcon36|48|72|96|144|192>` (платформа Android64) — RAD Studio
+  сам разложит их по `res\mipmap-*` при сборке. Там же можно заменить их через
   *Project → Options → Application → Launcher Icons* (кнопка **Load** для каждого
-  размера) — RAD Studio сам разложит их по `res\mipmap-*` при сборке. Иконка
-  `playstore` (512 px) используется при публикации в Google Play.
+  размера). Иконка `playstore/ic_launcher.png` (512 px) используется при публикации
+  в Google Play.
 
 ### Шрифт
 В проекте лежат начертания `mobile/assets/Exo2-Regular.ttf` и `Exo2-Bold.ttf`
