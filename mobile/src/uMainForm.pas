@@ -14,15 +14,12 @@ uses
 type
   TMainForm = class(TForm)
   published
-    { Обработчики, на которые ссылается uMainForm.fmx (OnCreate, TaskList.OnClick).
-      Стримингу нужны опубликованные методы — иначе EReadError
-      «Invalid property value» при загрузке формы. }
+    { Обработчики и компоненты, на которые ссылается uMainForm.fmx.
+      Стриминг связывает только опубликованные члены: иначе обработчики
+      не находятся (EReadError «Invalid property value»), а компоненты
+      остаются nil (Access Violation при первом обращении). }
     procedure FormCreate(Sender: TObject);
     procedure ListClick(Sender: TObject);
-  private
-    FDM: TDM;
-    FFilter: string;            // active | done | all
-    FIds: TList<Integer>;       // id задач по индексам списка
 
     { Шапка }
     HeaderRect: TRectangle;
@@ -62,6 +59,10 @@ type
     LblLogin: TLabel;
     LoginErrorLabel: TLabel;
     Busy: TAniIndicator;
+  private
+    FDM: TDM;
+    FFilter: string;            // active | done | all
+    FIds: TList<Integer>;       // id задач по индексам списка
 
     procedure RegisterAppFonts;
     procedure ApplyLogo;

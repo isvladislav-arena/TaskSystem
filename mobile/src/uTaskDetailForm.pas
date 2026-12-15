@@ -11,10 +11,22 @@ uses
 type
   TTaskDetailForm = class(TForm)
   published
-    { На этот обработчик ссылается uTaskDetailForm.fmx (OnCreate) —
-      стриминг ищет опубликованные методы. }
+    { Компоненты и обработчик из uTaskDetailForm.fmx — только published:
+      иначе ридер не свяжет их с формой (nil → Access Violation). }
     procedure FormCreate(Sender: TObject);
-  private
+
+    HeaderRect: TRectangle;
+    LogoLabel: TLabel;
+    DividerRect: TRectangle;
+    FBarTitle: TLabel;
+    BtnClose: TRectangle;
+    LblClose: TLabel;
+    Box: TScrollBox;
+    Content: TLayout;
+    CardMain: TRectangle;
+    CardProgress: TRectangle;
+    CardEmployees: TRectangle;
+    CardDescription: TRectangle;
     FTitle: TLabel;
     FProject: TLabel;
     FPriority: TLabel;
@@ -25,19 +37,8 @@ type
     FFact: TLabel;
     FEmployees: TLabel;
     FDescription: TLabel;
-    FBarTitle: TLabel;
+  private
     FTask: TTaskItem;
-    BtnClose: TRectangle;
-    LblClose: TLabel;
-    HeaderRect: TRectangle;
-    LogoLabel: TLabel;
-    DividerRect: TRectangle;
-    Box: TScrollBox;
-    Content: TLayout;
-    CardMain: TRectangle;
-    CardProgress: TRectangle;
-    CardEmployees: TRectangle;
-    CardDescription: TRectangle;
     procedure DoCloseForm(Sender: TObject);
   public
     constructor Create(AOwner: TComponent); override;
