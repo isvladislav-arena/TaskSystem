@@ -3,8 +3,8 @@ unit uDM;
 interface
 
 uses
-  System.SysUtils, System.Classes, System.JSON, System.Net.HttpClient,
-  System.Net.URLClient,
+  System.SysUtils, System.Classes, System.Generics.Collections, System.JSON,
+  System.Net.HttpClient, System.Net.URLClient,
   uModels;
 
 type

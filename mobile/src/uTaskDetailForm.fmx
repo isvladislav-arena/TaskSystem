@@ -1,9 +1,5 @@
 object TaskDetailForm: TTaskDetailForm
-  Left = 0
-  Top = 0
-  Caption = 'Карточка задачи'
   ClientHeight = 600
   ClientWidth = 380
-  Visible = False
   StyleLookup = 'backgroundstyle'
 end

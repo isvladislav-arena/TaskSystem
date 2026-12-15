@@ -64,6 +64,8 @@ var
 
 implementation
 
+{$R *.fmx}
+
 constructor TMainForm.Create(AOwner: TComponent);
 begin
   inherited;

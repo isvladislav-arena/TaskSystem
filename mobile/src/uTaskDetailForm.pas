@@ -22,7 +22,7 @@ type
     FEmployees: TLabel;
     FDescription: TLabel;
     procedure BuildUI;
-    procedure DoClose(Sender: TObject);
+    procedure DoCloseForm(Sender: TObject);
     function MakeLabel(const ACaption, AValue: string; ASize: Single;
       ABold: Boolean; AColor: TAlphaColor): TLabel;
   public
@@ -31,6 +31,8 @@ type
   end;
 
 implementation
+
+{$R *.fmx}
 
 constructor TTaskDetailForm.Create(AOwner: TComponent);
 begin
@@ -76,7 +78,7 @@ begin
   BtnClose.Align := TAlignLayout.Left;
   BtnClose.Width := 80;
   BtnClose.Text := 'Закрыть';
-  BtnClose.OnClick := DoClose;
+  BtnClose.OnClick := DoCloseForm;
 
   BarTitle := TLabel.Create(Self);
   BarTitle.Parent := Bar;
@@ -201,7 +203,7 @@ begin
     FDescription.Text := 'Описание отсутствует.';
 end;
 
-procedure TTaskDetailForm.DoClose(Sender: TObject);
+procedure TTaskDetailForm.DoCloseForm(Sender: TObject);
 begin
   Close;
 end;
