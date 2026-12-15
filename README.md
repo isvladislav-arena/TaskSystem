@@ -120,9 +120,43 @@ curl http://server/api/tasks.php -H 'Authorization: Bearer <token>'
 - карточка задачи: проект, даты, приоритет, прогресс, ответственные, описание,
 - сессия сохраняется между запусками, есть кнопки «Обновить» и «Выйти».
 
-Интерфейс полностью создаётся кодом (в `BuildUI`), поэтому `.fmx`-файлы минимальные
-(пустая форма) — при открытии в дизайнере они пустые, при запуске всё создаётся
-автоматически.
+Интерфейс описан в файлах форм (дизайн-тайм, `.fmx`): серая шапка с логотипом и
+надписью **«ЗАДАЧИ»**, разделённой вертикальной чертой, панель кнопок, фильтры
+(«Активные / Выполненные / Все»), список задач и панель входа — всё это видно
+в дизайнере RAD Studio. В коде (`uMainForm.pas`) остались только обработчики и
+наполнение данными. Тот же стиль использует карточка задачи (`uTaskDetailForm.fmx`).
+
+### Иконка приложения
+За основу взят файл `ПромТех_Белый_в_круге.png` (белый круг, оранжево-зелёный
+логотип «ПРОМТЕХ»). Готовые ресурсы лежат в проекте:
+```
+mobile/AppIcon.ico              -- иконка Windows (.exe), размеры 16/24/32/48/64
+mobile/AppIcon.png
+mobile/icons/android/
+    mipmap-mdpi|hdpi|xhdpi|xxhdpi|xxxhdpi/
+        ic_launcher.png         -- 48 / 72 / 96 / 144 / 192 px
+        ic_launcher_round.png
+    playstore/ic_launcher.png   -- 512 px (Google Play)
+```
+- **Windows:** иконка подключена в `TaskMobile.dproj` тегом
+  `<Icon_MainIcon>AppIcon.ico</Icon_MainIcon>` для платформ Win32 и Win64 — она
+  попадёт в `.exe` при сборке. Файл `mobile/AppIcon.ico` должен лежать рядом с
+  проектом (путь именно `AppIcon.ico`, без подпапок).
+- **Android:** иконки нужно положить в папку деплоя проекта
+  (`mobile\<проект>\Android64\Debug\<проект>\res\mipmap-*`) либо прописать в
+  *Project → Options → Application → Launcher Icons* (кнопка **Load** для каждого
+  размера) — RAD Studio сам разложит их по `res\mipmap-*` при сборке. Иконка
+  `playstore` (512 px) используется при публикации в Google Play.
+
+### Шрифт
+В проекте лежат начертания `mobile/assets/Exo2-Regular.ttf` и `Exo2-Bold.ttf`
+(кириллица включена). Обычный системный способ подключения шрифта на мобильных
+платформах не работает, поэтому шрифт регистрируется в рантайме (см.
+`RegisterAppFont` в `uMainForm.pas`): через `IFMXFontManagerService`
+(`FMX.FontManager`) или, если в проекте используется Skia4Delphi, через
+`TSkDefaultProviders.RegisterTypeface`. В `.fmx` шрифт указан как
+`TextSettings.Font.Family = 'Exo 2'`; если регистрация по каким-то причинам не
+выполнилась, приложение просто возьмёт системный шрифт — на логику это не влияет.
 
 ### Сборка
 1. Откройте `mobile/TaskMobile.dproj` в RAD Studio 13.2 (или создайте проект
@@ -162,10 +196,15 @@ mobile/
 └── src/
     ├── uModels.pas         -- типы TEmployeeInfo/TTaskItem, приоритеты, даты
     ├── uDM.pas             -- HTTP-клиент к API (THTTPClient + System.JSON)
-    ├── uMainForm.pas       -- вход + список задач (FireMonkey, кодом)
+    ├── uMainForm.pas       -- вход + список задач (обработчики, наполнение)
     ├── uTaskDetailForm.pas -- карточка задачи
-    ├── MainForm.fmx        -- минимальный .fmx формы
-    └── TaskDetailForm.fmx  -- минимальный .fmx формы
+    ├── uMainForm.fmx       -- форма списка задач (дизайн-тайм)
+    ├── uTaskDetailForm.fmx -- карточка задачи (дизайн-тайм)
+    ├── uDM.dfm             -- модуль данных
+    ├── AppIcon.ico         -- иконка Windows
+    ├── AppIcon.png
+    ├── icons/android/      -- иконки Android (mipmap-*, playstore 512)
+    └── assets/             -- Exo2-Regular.ttf, Exo2-Bold.ttf, logo.png, appicon.png
 ```
 
 ---

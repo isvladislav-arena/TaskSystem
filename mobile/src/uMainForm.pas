@@ -5,7 +5,7 @@ interface
 uses
   System.SysUtils, System.Types, System.UITypes, System.Classes, System.Generics.Collections,
   System.Threading, System.IOUtils, System.StrUtils,
-  FMX.Types, FMX.Controls, FMX.Forms, FMX.Graphics, FMX.StdCtrls,
+  FMX.Types, FMX.Controls, FMX.Forms, FMX.Graphics, FMX.StdCtrls, FMX.Objects,
   FMX.Edit, FMX.Layouts, FMX.ListView, FMX.ListView.Appearances,
   uModels, uDM, uTaskDetailForm;
 
@@ -16,28 +16,47 @@ type
     FFilter: string;            // active | done | all
     FIds: TList<Integer>;       // id задач по индексам списка
 
-    FToolBar: TToolBar;
-    FTitleLabel: TLabel;
-    FBtnRefresh: TButton;
-    FBtnExit: TButton;
+    { Шапка }
+    HeaderRect: TRectangle;
+    LogoImage: TImage;
+    LogoLabel: TLabel;
+    DividerRect: TRectangle;
+    TitleLabel: TLabel;
+    ButtonBar: TLayout;
+    BtnRefresh: TRectangle;
+    LblRefresh: TLabel;
+    BtnExit: TRectangle;
+    LblExit: TLabel;
 
-    FFilterPanel: TLayout;
-    FUserNameLabel: TLabel;
-    FBtnActive: TButton;
-    FBtnDone: TButton;
-    FBtnAll: TButton;
+    { Пользователь и фильтры }
+    UserPanel: TRectangle;
+    UserNameLabel: TLabel;
+    FilterBar: TLayout;
+    BtnActive: TRectangle;
+    LblActive: TLabel;
+    BtnDone: TRectangle;
+    LblDone: TLabel;
+    BtnAll: TRectangle;
+    LblAll: TLabel;
 
-    FList: TListView;
-    FStatusLabel: TLabel;
+    { Список задач }
+    TaskList: TListView;
+    StatusLabel: TLabel;
 
-    FLoginPanel: TLayout;
-    FEditLogin: TEdit;
-    FEditPassword: TEdit;
-    FBtnLogin: TButton;
-    FBusy: TAniIndicator;
-    FLoginErrorLabel: TLabel;
+    { Панель входа }
+    LoginPanel: TRectangle;
+    LoginTitle: TLabel;
+    LoginLabel: TLabel;
+    EditLogin: TEdit;
+    PasswordLabel: TLabel;
+    EditPassword: TEdit;
+    BtnLogin: TRectangle;
+    LblLogin: TLabel;
+    LoginErrorLabel: TLabel;
+    Busy: TAniIndicator;
 
-    procedure BuildUI;
+    procedure FormCreate(Sender: TObject);
+    procedure ApplyLogo;
     procedure DoLogin(Sender: TObject);
     procedure DoLogout(Sender: TObject);
     procedure DoRefresh(Sender: TObject);
@@ -69,17 +88,9 @@ implementation
 constructor TMainForm.Create(AOwner: TComponent);
 begin
   inherited;
-  Caption := 'Мои задачи';
-  ClientWidth := 380;
-  ClientHeight := 640;
-  Fill.Color := TAlphaColorRec.White;
-
   FIds := TList<Integer>.Create;
   FDM := TDM.Create(Self);
   FFilter := 'active';
-
-  BuildUI;
-  LoadSession;
 end;
 
 destructor TMainForm.Destroy;
@@ -89,178 +100,51 @@ begin
   inherited;
 end;
 
-{ ---------- Построение интерфейса (весь UI создаётся кодом) ---------- }
+{ ---------- Инициализация (форма уже загружена из uMainForm.fmx) ---------- }
 
-procedure TMainForm.BuildUI;
-var
-  L: TLayout;
-  LoginTitle: TLabel;
-  LoginLbl, PassLbl: TLabel;
+procedure TMainForm.FormCreate(Sender: TObject);
 begin
-  { Верхняя панель }
-  FToolBar := TToolBar.Create(Self);
-  FToolBar.Parent := Self;
-  FToolBar.Align := TAlignLayout.Top;
-  FToolBar.Height := 48;
+  // Навигация: визуальная часть кнопок — в .fmx, обработчики — здесь
+  BtnRefresh.OnClick := DoRefresh;
+  BtnExit.OnClick := DoLogout;
+  BtnLogin.OnClick := DoLogin;
+  BtnActive.OnClick := FilterClick;
+  BtnDone.OnClick := FilterClick;
+  BtnAll.OnClick := FilterClick;
 
-  FTitleLabel := TLabel.Create(Self);
-  FTitleLabel.Parent := FToolBar;
-  FTitleLabel.Align := TAlignLayout.Client;
-  FTitleLabel.Text := 'Мои задачи';
-  FTitleLabel.TextSettings.Font.Size := 16;
-  FTitleLabel.TextSettings.Font.Style := [TFontStyle.fsBold];
-  FTitleLabel.TextSettings.HorzAlign := TTextAlign.Leading;
-  FTitleLabel.StyledSettings := [];
-
-  FBtnRefresh := TButton.Create(Self);
-  FBtnRefresh.Parent := FToolBar;
-  FBtnRefresh.Align := TAlignLayout.Right;
-  FBtnRefresh.Width := 86;
-  FBtnRefresh.Text := 'Обновить';
-  FBtnRefresh.OnClick := DoRefresh;
-
-  FBtnExit := TButton.Create(Self);
-  FBtnExit.Parent := FToolBar;
-  FBtnExit.Align := TAlignLayout.Right;
-  FBtnExit.Width := 72;
-  FBtnExit.Text := 'Выйти';
-  FBtnExit.OnClick := DoLogout;
-
-  { Панель фильтра и имени пользователя }
-  FFilterPanel := TLayout.Create(Self);
-  FFilterPanel.Parent := Self;
-  FFilterPanel.Align := TAlignLayout.Top;
-  FFilterPanel.Height := 88;
-  FFilterPanel.Padding.Rect := Rect(12, 6, 12, 6);
-
-  FUserNameLabel := TLabel.Create(Self);
-  FUserNameLabel.Parent := FFilterPanel;
-  FUserNameLabel.Align := TAlignLayout.Top;
-  FUserNameLabel.Height := 30;
-  FUserNameLabel.Text := '';
-  FUserNameLabel.TextSettings.Font.Size := 13;
-  FUserNameLabel.TextSettings.FontColor := TAlphaColorRec.Dimgray;
-  FUserNameLabel.StyledSettings := [];
-
-  L := TLayout.Create(Self);
-  L.Parent := FFilterPanel;
-  L.Align := TAlignLayout.Top;
-  L.Height := 44;
-  L.Padding.Rect := Rect(0, 2, 0, 2);
-
-  FBtnActive := TButton.Create(Self);
-  FBtnActive.Parent := L;
-  FBtnActive.Align := TAlignLayout.Left;
-  FBtnActive.Width := 112;
-  FBtnActive.Text := 'Активные';
-  FBtnActive.OnClick := FilterClick;
-
-  FBtnDone := TButton.Create(Self);
-  FBtnDone.Parent := L;
-  FBtnDone.Align := TAlignLayout.Left;
-  FBtnDone.Width := 112;
-  FBtnDone.Text := 'Выполненные';
-  FBtnDone.OnClick := FilterClick;
-
-  FBtnAll := TButton.Create(Self);
-  FBtnAll.Parent := L;
-  FBtnAll.Align := TAlignLayout.Left;
-  FBtnAll.Width := 84;
-  FBtnAll.Text := 'Все';
-  FBtnAll.OnClick := FilterClick;
-
-  { Список задач }
-  FList := TListView.Create(Self);
-  FList.Parent := Self;
-  FList.Align := TAlignLayout.Client;
-  FList.OnClick := ListClick;
-
-  FStatusLabel := TLabel.Create(Self);
-  FStatusLabel.Parent := Self;
-  FStatusLabel.Align := TAlignLayout.Bottom;
-  FStatusLabel.Height := 30;
-  FStatusLabel.Text := '';
-  FStatusLabel.TextSettings.HorzAlign := TTextAlign.Center;
-  FStatusLabel.StyledSettings := [];
-  FStatusLabel.Visible := False;
-
-  { Панель входа (по центру, поверх списка) }
-  FLoginPanel := TLayout.Create(Self);
-  FLoginPanel.Parent := Self;
-  FLoginPanel.Align := TAlignLayout.Center;
-  FLoginPanel.Width := 340;
-  FLoginPanel.Height := 320;
-  FLoginPanel.Padding.Rect := Rect(18, 18, 18, 18);
-
-  LoginTitle := TLabel.Create(Self);
-  LoginTitle.Parent := FLoginPanel;
-  LoginTitle.Align := TAlignLayout.Top;
-  LoginTitle.Height := 30;
-  LoginTitle.Text := 'Вход в систему';
-  LoginTitle.TextSettings.Font.Size := 17;
-  LoginTitle.TextSettings.Font.Style := [TFontStyle.fsBold];
-  LoginTitle.TextSettings.HorzAlign := TTextAlign.Center;
-  LoginTitle.StyledSettings := [];
-
-  LoginLbl := TLabel.Create(Self);
-  LoginLbl.Parent := FLoginPanel;
-  LoginLbl.Align := TAlignLayout.Top;
-  LoginLbl.Height := 20;
-  LoginLbl.Text := 'Логин';
-  LoginLbl.TextSettings.Font.Size := 12;
-  LoginLbl.TextSettings.FontColor := TAlphaColorRec.Dimgray;
-  LoginLbl.StyledSettings := [];
-
-  FEditLogin := TEdit.Create(Self);
-  FEditLogin.Parent := FLoginPanel;
-  FEditLogin.Align := TAlignLayout.Top;
-  FEditLogin.Height := 38;
-  FEditLogin.Margins.Top := 4;
-
-  PassLbl := TLabel.Create(Self);
-  PassLbl.Parent := FLoginPanel;
-  PassLbl.Align := TAlignLayout.Top;
-  PassLbl.Height := 20;
-  PassLbl.Text := 'Пароль';
-  PassLbl.TextSettings.Font.Size := 12;
-  PassLbl.TextSettings.FontColor := TAlphaColorRec.Dimgray;
-  PassLbl.StyledSettings := [];
-
-  FEditPassword := TEdit.Create(Self);
-  FEditPassword.Parent := FLoginPanel;
-  FEditPassword.Align := TAlignLayout.Top;
-  FEditPassword.Height := 38;
-  FEditPassword.Margins.Top := 4;
-  FEditPassword.Password := True;
-
-  FBtnLogin := TButton.Create(Self);
-  FBtnLogin.Parent := FLoginPanel;
-  FBtnLogin.Align := TAlignLayout.Top;
-  FBtnLogin.Height := 46;
-  FBtnLogin.Margins.Top := 14;
-  FBtnLogin.Text := 'Войти';
-  FBtnLogin.OnClick := DoLogin;
-
-  FLoginErrorLabel := TLabel.Create(Self);
-  FLoginErrorLabel.Parent := FLoginPanel;
-  FLoginErrorLabel.Align := TAlignLayout.Top;
-  FLoginErrorLabel.Height := 30;
-  FLoginErrorLabel.Text := '';
-  FLoginErrorLabel.TextSettings.Font.Size := 12;
-  FLoginErrorLabel.TextSettings.FontColor := TAlphaColorRec.Crimson;
-  FLoginErrorLabel.TextSettings.HorzAlign := TTextAlign.Center;
-  FLoginErrorLabel.TextSettings.WordWrap := True;
-  FLoginErrorLabel.StyledSettings := [];
-
-  FBusy := TAniIndicator.Create(Self);
-  FBusy.Parent := FLoginPanel;
-  FBusy.Align := TAlignLayout.Center;
-  FBusy.Width := 40;
-  FBusy.Height := 40;
-  FBusy.Enabled := False;
-  FBusy.Visible := False;
-
+  ApplyLogo;
   ApplyFilterHighlight;
+  LoadSession;
+end;
+
+{ Логотип из файла assets/logo.png; если файла нет — текстовая надпись }
+procedure TMainForm.ApplyLogo;
+var
+  Candidates: TArray<string>;
+  I: Integer;
+begin
+  Candidates := [
+    TPath.Combine('assets', 'logo.png'),
+    TPath.Combine(TPath.GetDocumentsPath, 'logo.png'),
+    TPath.Combine(ExtractFilePath(ParamStr(0)), 'assets', 'logo.png'),
+    TPath.Combine(ExtractFilePath(ParamStr(0)), 'logo.png')
+  ];
+  for I := 0 to High(Candidates) do
+  begin
+    if FileExists(Candidates[I]) then
+    begin
+      try
+        LogoImage.Bitmap.LoadFromFile(Candidates[I]);
+        LogoImage.Visible := True;
+        LogoLabel.Visible := False;
+        Exit;
+      except
+        // файл найден, но не читается — пробуем следующий
+      end;
+    end;
+  end;
+  LogoImage.Visible := False;
+  LogoLabel.Visible := True;
 end;
 
 { ---------- Сессия ---------- }
@@ -315,15 +199,15 @@ var
   Login, Password, Err: string;
   Ok: Boolean;
 begin
-  Login := FEditLogin.Text.Trim;
-  Password := FEditPassword.Text;
+  Login := EditLogin.Text.Trim;
+  Password := EditPassword.Text;
   if (Login = '') or (Password = '') then
   begin
-    FLoginErrorLabel.Text := 'Введите логин и пароль.';
+    LoginErrorLabel.Text := 'Введите логин и пароль.';
     Exit;
   end;
 
-  FLoginErrorLabel.Text := '';
+  LoginErrorLabel.Text := '';
   SetBusy(True);
   TTask.Run(procedure
     begin
@@ -334,13 +218,13 @@ begin
           if Ok then
           begin
             SaveSession;
-            FUserNameLabel.Text := FDM.Employee.FullName +
+            UserNameLabel.Text := FDM.Employee.FullName +
               ' · ' + FDM.Employee.Position;
             HideLogin;
             RefreshTasks(nil);
           end
           else
-            FLoginErrorLabel.Text := Err;
+            LoginErrorLabel.Text := Err;
         end);
     end);
 end;
@@ -357,8 +241,8 @@ begin
         begin
           SetBusy(False);
           ClearSession;
-          FList.Items.Clear;
-          FUserNameLabel.Text := '';
+          TaskList.Items.Clear;
+          UserNameLabel.Text := '';
           ShowLogin;
         end);
     end);
@@ -371,11 +255,11 @@ var
   I: Integer;
   Item: TListViewItem;
 begin
-  FList.Items.Clear;
+  TaskList.Items.Clear;
   FIds.Clear;
   for I := 0 to Length(ATasks) - 1 do
   begin
-    Item := FList.Items.Add;
+    Item := TaskList.Items.Add;
     FIds.Add(ATasks[I].Id);
     Item.Text := ATasks[I].Name;
     Item.Detail := ATasks[I].ProjectName + ' · ' +
@@ -410,7 +294,7 @@ begin
             begin
               ClearSession;
               ShowLogin;
-              FLoginErrorLabel.Text := 'Сессия истекла. Войдите снова.';
+              LoginErrorLabel.Text := 'Сессия истекла. Войдите снова.';
             end
             else
               ShowError(Err);
@@ -420,16 +304,16 @@ begin
           if Length(Tasks) = 0 then
             ShowError('Задачи не найдены.')
           else
-            FStatusLabel.Visible := False;
+            StatusLabel.Visible := False;
         end);
     end);
 end;
 
 procedure TMainForm.FilterClick(Sender: TObject);
 begin
-  if Sender = FBtnActive then
+  if Sender = BtnActive then
     FFilter := 'active'
-  else if Sender = FBtnDone then
+  else if Sender = BtnDone then
     FFilter := 'done'
   else
     FFilter := 'all';
@@ -437,20 +321,47 @@ begin
   RefreshTasks(nil);
 end;
 
+{ Фильтры — в фирменной гамме: активный оранжевый, остальные белые }
 procedure TMainForm.ApplyFilterHighlight;
 begin
   if FFilter = 'active' then
-    FBtnActive.TextSettings.Font.Style := [TFontStyle.fsBold]
+  begin
+    BtnActive.Fill.Color := TAlphaColorRec.Orange;
+    LblActive.TextSettings.FontColor := TAlphaColorRec.White;
+    LblActive.TextSettings.Font.Style := [TFontStyle.fsBold];
+  end
   else
-    FBtnActive.TextSettings.Font.Style := [];
+  begin
+    BtnActive.Fill.Color := TAlphaColorRec.White;
+    LblActive.TextSettings.FontColor := TAlphaColorRec.Black;
+    LblActive.TextSettings.Font.Style := [];
+  end;
+
   if FFilter = 'done' then
-    FBtnDone.TextSettings.Font.Style := [TFontStyle.fsBold]
+  begin
+    BtnDone.Fill.Color := TAlphaColorRec.Orange;
+    LblDone.TextSettings.FontColor := TAlphaColorRec.White;
+    LblDone.TextSettings.Font.Style := [TFontStyle.fsBold];
+  end
   else
-    FBtnDone.TextSettings.Font.Style := [];
+  begin
+    BtnDone.Fill.Color := TAlphaColorRec.White;
+    LblDone.TextSettings.FontColor := TAlphaColorRec.Black;
+    LblDone.TextSettings.Font.Style := [];
+  end;
+
   if FFilter = 'all' then
-    FBtnAll.TextSettings.Font.Style := [TFontStyle.fsBold]
+  begin
+    BtnAll.Fill.Color := TAlphaColorRec.Orange;
+    LblAll.TextSettings.FontColor := TAlphaColorRec.White;
+    LblAll.TextSettings.Font.Style := [TFontStyle.fsBold];
+  end
   else
-    FBtnAll.TextSettings.Font.Style := [];
+  begin
+    BtnAll.Fill.Color := TAlphaColorRec.White;
+    LblAll.TextSettings.FontColor := TAlphaColorRec.Black;
+    LblAll.TextSettings.Font.Style := [];
+  end;
 end;
 
 procedure TMainForm.ListClick(Sender: TObject);
@@ -462,9 +373,9 @@ var
   Detail: TTaskDetailForm;
   Idx: Integer;
 begin
-  if FList.Selected = nil then
+  if TaskList.Selected = nil then
     Exit;
-  Idx := FList.Selected.Index;
+  Idx := TaskList.Selected.Index;
   if (Idx < 0) or (Idx >= FIds.Count) then
     Exit;
   Id := FIds[Idx];
@@ -499,29 +410,29 @@ end;
 
 procedure TMainForm.SetBusy(const ABusy: Boolean);
 begin
-  FBtnLogin.Enabled := not ABusy;
-  FBtnRefresh.Enabled := not ABusy;
-  FBtnExit.Enabled := not ABusy;
-  FBusy.Enabled := ABusy;
-  FBusy.Visible := ABusy;
+  BtnLogin.Enabled := not ABusy;
+  BtnRefresh.Enabled := not ABusy;
+  BtnExit.Enabled := not ABusy;
+  Busy.Enabled := ABusy;
+  Busy.Visible := ABusy;
 end;
 
 procedure TMainForm.ShowError(const AMsg: string);
 begin
-  FStatusLabel.Text := AMsg;
-  FStatusLabel.TextSettings.FontColor := TAlphaColorRec.Crimson;
-  FStatusLabel.Visible := True;
+  StatusLabel.Text := AMsg;
+  StatusLabel.TextSettings.FontColor := TAlphaColorRec.Crimson;
+  StatusLabel.Visible := True;
 end;
 
 procedure TMainForm.ShowLogin;
 begin
-  FLoginPanel.Visible := True;
-  FLoginPanel.BringToFront;
+  LoginPanel.Visible := True;
+  LoginPanel.BringToFront;
 end;
 
 procedure TMainForm.HideLogin;
 begin
-  FLoginPanel.Visible := False;
+  LoginPanel.Visible := False;
 end;
 
 end.

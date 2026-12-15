@@ -31,9 +31,11 @@
     <DCC_UnitSearchPath>src;$(DCC_UnitSearchPath)</DCC_UnitSearchPath>
   </PropertyGroup>
   <PropertyGroup Condition="('$(Base)'=='true') and ('$(Platform)'=='Win32')">
+    <Icon_MainIcon>AppIcon.ico</Icon_MainIcon>
     <DCC_Namespace>Winapi;System.Win;Data.Win;Datasnap.Win;Web.Win;Soap.Win;Xml.Win;Bde;Vcl;Vcl.Imaging;Vcl.Touch;Vcl.Samples;FMX;System.Bindings;Data.Bindings;FMX.Controls;FMX.Forms;FMX.Graphics;FMX.Dialogs;FMX.Types;FMX.StdCtrls;FMX.Edit;FMX.Layouts;FMX.ListView;FMX.TabControl;FMX.MultiResBitmap;FMX.Menus;FMX.ScrollBox;FMX.Styles;Winapi;System;Xml;Data;Datasnap;Web;Soap</DCC_Namespace>
   </PropertyGroup>
   <PropertyGroup Condition="('$(Base)'=='true') and ('$(Platform)'=='Win64')">
+    <Icon_MainIcon>AppIcon.ico</Icon_MainIcon>
     <DCC_Namespace>Winapi;System.Win;Data.Win;Datasnap.Win;Web.Win;Soap.Win;Xml.Win;Bde;Vcl;Vcl.Imaging;Vcl.Touch;Vcl.Samples;FMX;System.Bindings;Data.Bindings;FMX.Controls;FMX.Forms;FMX.Graphics;FMX.Dialogs;FMX.Types;FMX.StdCtrls;FMX.Edit;FMX.Layouts;FMX.ListView;FMX.TabControl;FMX.MultiResBitmap;FMX.Menus;FMX.ScrollBox;FMX.Styles;Winapi;System;Xml;Data;Datasnap;Web;Soap</DCC_Namespace>
   </PropertyGroup>
   <ItemGroup>

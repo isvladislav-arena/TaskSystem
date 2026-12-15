@@ -1,5 +1,329 @@
 object TaskDetailForm: TTaskDetailForm
+  Left = 0
+  Top = 0
+  Caption = 'Карточка задачи'
   ClientHeight = 600
   ClientWidth = 380
-  StyleLookup = 'backgroundstyle'
+  Fill.Color = xFFF5F8F6
+  Fill.Kind = Solid
+  FormFactor.Width = 320
+  FormFactor.Height = 480
+  FormFactor.Devices = [Desktop]
+  OnCreate = FormCreate
+  DesignerMasterStyle = 0
+  object HeaderRect: TRectangle
+    Align = Top
+    Fill.Color = xFFE6E6E6
+    Fill.Kind = Solid
+    Stroke.Kind = None
+    Size.Width = 380.000000000000000000
+    Size.Height = 48.000000000000000000
+    Size.PlatformDefault = False
+    HitTest = False
+    object LogoLabel: TLabel
+      Align = Left
+      Margins.Left = 12.000000000000000000
+      Size.Width = 88.000000000000000000
+      Size.Height = 48.000000000000000000
+      Size.PlatformDefault = False
+      Text = 'ПРОМТЕХ'
+      StyledSettings = []
+      TextSettings.Font.Family = 'Exo 2'
+      TextSettings.Font.Size = 14.000000000000000000
+      TextSettings.Font.Style = [fsBold]
+      TextSettings.FontColor = xFF0B5C3B
+      TextSettings.HorzAlign = Center
+      TextSettings.VertAlign = Center
+    end
+    object DividerRect: TRectangle
+      Align = Left
+      Margins.Left = 8.000000000000000000
+      Margins.Top = 12.000000000000000000
+      Margins.Bottom = 12.000000000000000000
+      Size.Width = 2.000000000000000000
+      Size.Height = 24.000000000000000000
+      Size.PlatformDefault = False
+      Fill.Color = xFFE8590C
+      Fill.Kind = Solid
+      Stroke.Kind = None
+      HitTest = False
+    end
+    object FBarTitle: TLabel
+      Align = Client
+      Margins.Left = 8.000000000000000000
+      Size.Width = 180.000000000000000000
+      Size.Height = 48.000000000000000000
+      Size.PlatformDefault = False
+      Text = 'ЗАДАЧИ'
+      StyledSettings = []
+      TextSettings.Font.Family = 'Exo 2'
+      TextSettings.Font.Size = 16.000000000000000000
+      TextSettings.Font.Style = [fsBold]
+      TextSettings.FontColor = xFF0B5C3B
+      TextSettings.HorzAlign = Leading
+      TextSettings.VertAlign = Center
+      TextSettings.Trimming = Character
+    end
+    object BtnClose: TRectangle
+      Align = Right
+      Margins.Right = 8.000000000000000000
+      Size.Width = 80.000000000000000000
+      Size.Height = 36.000000000000000000
+      Size.PlatformDefault = False
+      Margins.Top = 6.000000000000000000
+      Margins.Bottom = 6.000000000000000000
+      Fill.Color = xFFE8590C
+      Fill.Kind = Solid
+      Stroke.Kind = None
+      XRadius = 8.000000000000000000
+      YRadius = 8.000000000000000000
+      object LblClose: TLabel
+        Align = Client
+        Size.Width = 80.000000000000000000
+        Size.Height = 36.000000000000000000
+        Size.PlatformDefault = False
+        Text = 'Закрыть'
+        StyledSettings = []
+        TextSettings.Font.Family = 'Exo 2'
+        TextSettings.Font.Size = 12.000000000000000000
+        TextSettings.Font.Style = [fsBold]
+        TextSettings.FontColor = claWhite
+        TextSettings.HorzAlign = Center
+        TextSettings.VertAlign = Center
+      end
+    end
+  end
+  object Box: TScrollBox
+    Align = Client
+    Position.Y = 48.000000000000000000
+    Size.Width = 380.000000000000000000
+    Size.Height = 552.000000000000000000
+    Size.PlatformDefault = False
+    Padding.Left = 12.000000000000000000
+    Padding.Top = 12.000000000000000000
+    Padding.Right = 12.000000000000000000
+    Padding.Bottom = 12.000000000000000000
+    object Content: TLayout
+      Align = Top
+      Size.Width = 356.000000000000000000
+      Size.Height = 526.000000000000000000
+      Size.PlatformDefault = False
+      object CardMain: TRectangle
+        Align = Top
+        Fill.Color = claWhite
+        Fill.Kind = Solid
+        Stroke.Kind = None
+        XRadius = 10.000000000000000000
+        YRadius = 10.000000000000000000
+        Size.Width = 356.000000000000000000
+        Size.Height = 108.000000000000000000
+        Size.PlatformDefault = False
+        Margins.Bottom = 8.000000000000000000
+        Padding.Left = 12.000000000000000000
+        Padding.Top = 10.000000000000000000
+        Padding.Right = 12.000000000000000000
+        Padding.Bottom = 10.000000000000000000
+        object FTitle: TLabel
+          Align = Top
+          Size.Width = 332.000000000000000000
+          Size.Height = 44.000000000000000000
+          Size.PlatformDefault = False
+          Text = ''
+          StyledSettings = []
+          TextSettings.Font.Family = 'Exo 2'
+          TextSettings.Font.Size = 17.000000000000000000
+          TextSettings.Font.Style = [fsBold]
+          TextSettings.FontColor = xFF1C2420
+          TextSettings.HorzAlign = Leading
+          TextSettings.VertAlign = Center
+          TextSettings.WordWrap = True
+          TextSettings.Trimming = Character
+        end
+        object FProject: TLabel
+          Align = Top
+          Position.Y = 48.000000000000000000
+          Size.Width = 332.000000000000000000
+          Size.Height = 20.000000000000000000
+          Size.PlatformDefault = False
+          Text = 'Проект: '
+          StyledSettings = []
+          TextSettings.Font.Family = 'Exo 2'
+          TextSettings.Font.Size = 12.000000000000000000
+          TextSettings.FontColor = xFF5C6B64
+          TextSettings.HorzAlign = Leading
+          TextSettings.VertAlign = Center
+          TextSettings.WordWrap = True
+          TextSettings.Trimming = Character
+        end
+        object FPriority: TLabel
+          Align = Top
+          Position.Y = 72.000000000000000000
+          Size.Width = 332.000000000000000000
+          Size.Height = 22.000000000000000000
+          Size.PlatformDefault = False
+          Text = 'Приоритет: '
+          StyledSettings = []
+          TextSettings.Font.Family = 'Exo 2'
+          TextSettings.Font.Size = 13.000000000000000000
+          TextSettings.Font.Style = [fsBold]
+          TextSettings.FontColor = xFF5C6B64
+          TextSettings.HorzAlign = Leading
+          TextSettings.VertAlign = Center
+          TextSettings.Trimming = Character
+        end
+      end
+      object CardProgress: TRectangle
+        Align = Top
+        Position.Y = 112.000000000000000000
+        Fill.Color = claWhite
+        Fill.Kind = Solid
+        Stroke.Kind = None
+        XRadius = 10.000000000000000000
+        YRadius = 10.000000000000000000
+        Size.Width = 356.000000000000000000
+        Size.Height = 128.000000000000000000
+        Size.PlatformDefault = False
+        Margins.Bottom = 8.000000000000000000
+        Padding.Left = 12.000000000000000000
+        Padding.Top = 10.000000000000000000
+        Padding.Right = 12.000000000000000000
+        Padding.Bottom = 10.000000000000000000
+        object FProgress: TProgressBar
+          Align = Top
+          Position.X = 12.000000000000000000
+          Size.Width = 332.000000000000000000
+          Size.Height = 22.000000000000000000
+          Size.PlatformDefault = False
+          Max = 100.000000000000000000
+          Value = 0.000000000000000000
+          Orientation = orHorizontal
+        end
+        object FProgressText: TLabel
+          Align = Top
+          Position.Y = 26.000000000000000000
+          Size.Width = 332.000000000000000000
+          Size.Height = 22.000000000000000000
+          Size.PlatformDefault = False
+          Margins.Top = 4.000000000000000000
+          Text = 'Выполнение: 0%'
+          StyledSettings = []
+          TextSettings.Font.Family = 'Exo 2'
+          TextSettings.Font.Size = 14.000000000000000000
+          TextSettings.Font.Style = [fsBold]
+          TextSettings.FontColor = xFF1C2420
+          TextSettings.HorzAlign = Leading
+          TextSettings.VertAlign = Center
+          TextSettings.Trimming = Character
+        end
+        object FCreated: TLabel
+          Align = Top
+          Position.Y = 52.000000000000000000
+          Size.Width = 332.000000000000000000
+          Size.Height = 20.000000000000000000
+          Size.PlatformDefault = False
+          Text = 'Дата постановки: '
+          StyledSettings = []
+          TextSettings.Font.Family = 'Exo 2'
+          TextSettings.Font.Size = 12.000000000000000000
+          TextSettings.FontColor = xFF1C2420
+          TextSettings.HorzAlign = Leading
+          TextSettings.VertAlign = Center
+          TextSettings.Trimming = Character
+        end
+        object FPlan: TLabel
+          Align = Top
+          Position.Y = 74.000000000000000000
+          Size.Width = 332.000000000000000000
+          Size.Height = 20.000000000000000000
+          Size.PlatformDefault = False
+          Text = 'Дата окончания (план): '
+          StyledSettings = []
+          TextSettings.Font.Family = 'Exo 2'
+          TextSettings.Font.Size = 12.000000000000000000
+          TextSettings.FontColor = xFF1C2420
+          TextSettings.HorzAlign = Leading
+          TextSettings.VertAlign = Center
+          TextSettings.Trimming = Character
+        end
+        object FFact: TLabel
+          Align = Top
+          Position.Y = 96.000000000000000000
+          Size.Width = 332.000000000000000000
+          Size.Height = 20.000000000000000000
+          Size.PlatformDefault = False
+          Text = 'Дата окончания (факт): '
+          StyledSettings = []
+          TextSettings.Font.Family = 'Exo 2'
+          TextSettings.Font.Size = 12.000000000000000000
+          TextSettings.FontColor = xFF1C2420
+          TextSettings.HorzAlign = Leading
+          TextSettings.VertAlign = Center
+          TextSettings.Trimming = Character
+        end
+      end
+      object CardEmployees: TRectangle
+        Align = Top
+        Position.Y = 238.000000000000000000
+        Fill.Color = claWhite
+        Fill.Kind = Solid
+        Stroke.Kind = None
+        XRadius = 10.000000000000000000
+        YRadius = 10.000000000000000000
+        Size.Width = 356.000000000000000000
+        Size.Height = 48.000000000000000000
+        Size.PlatformDefault = False
+        Margins.Bottom = 8.000000000000000000
+        Padding.Left = 12.000000000000000000
+        Padding.Top = 10.000000000000000000
+        Padding.Right = 12.000000000000000000
+        Padding.Bottom = 10.000000000000000000
+        object FEmployees: TLabel
+          Align = Top
+          Size.Width = 332.000000000000000000
+          Size.Height = 24.000000000000000000
+          Size.PlatformDefault = False
+          Text = 'Ответственные: '
+          StyledSettings = []
+          TextSettings.Font.Family = 'Exo 2'
+          TextSettings.Font.Size = 12.000000000000000000
+          TextSettings.FontColor = xFF1C2420
+          TextSettings.HorzAlign = Leading
+          TextSettings.VertAlign = Center
+          TextSettings.WordWrap = True
+          TextSettings.Trimming = Character
+        end
+      end
+      object CardDescription: TRectangle
+        Align = Top
+        Position.Y = 320.000000000000000000
+        Fill.Color = claWhite
+        Fill.Kind = Solid
+        Stroke.Kind = None
+        XRadius = 10.000000000000000000
+        YRadius = 10.000000000000000000
+        Size.Width = 356.000000000000000000
+        Size.Height = 240.000000000000000000
+        Size.PlatformDefault = False
+        Padding.Left = 12.000000000000000000
+        Padding.Top = 10.000000000000000000
+        Padding.Right = 12.000000000000000000
+        Padding.Bottom = 10.000000000000000000
+        object FDescription: TLabel
+          Align = Top
+          Size.Width = 332.000000000000000000
+          Size.Height = 220.000000000000000000
+          Size.PlatformDefault = False
+          Text = ''
+          StyledSettings = []
+          TextSettings.Font.Family = 'Exo 2'
+          TextSettings.Font.Size = 12.000000000000000000
+          TextSettings.FontColor = xFF1C2420
+          TextSettings.HorzAlign = Leading
+          TextSettings.VertAlign = Leading
+          TextSettings.WordWrap = True
+          TextSettings.Trimming = Character
+        end
+      end
+    end
+  end
 end
