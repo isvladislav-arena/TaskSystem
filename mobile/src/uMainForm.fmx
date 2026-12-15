@@ -275,7 +275,7 @@
     Size.PlatformDefault = False
     TabOrder = 0
     DisableFocusEffect = True
-    ItemAppearance.ItemHeight = 76.000000000000000000
+    ItemAppearance.ItemHeight = 76
     OnClick = ListClick
   end
   object StatusLabel: TLabel
