@@ -1,4 +1,4 @@
-﻿unit uDM;
+unit uDM;
 
 interface
 
@@ -102,7 +102,12 @@ function TDM.AuthHeaders: TArray<TNameValuePair>;
 begin
   Result := [];
   if FToken <> '' then
-    Result := [TNameValuePair.Create('Authorization', 'Bearer ' + FToken)];
+  begin
+    // Authorization — стандартный способ; X-Api-Token — запасной,
+    // на случай если прокси/Apache не передаёт Authorization в PHP.
+    Result := [TNameValuePair.Create('Authorization', 'Bearer ' + FToken),
+               TNameValuePair.Create('X-Api-Token', FToken)];
+  end;
 end;
 
 function TDM.Login(const ALogin, APassword: string; out AError: string): Boolean;
