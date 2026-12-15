@@ -39,6 +39,8 @@ function JsonInt(AObj: TJSONObject; const AName: string; ADefault: Integer = 0):
 
 implementation
 
+{$R *.dfm}
+
 function JsonStr(AObj: TJSONObject; const AName: string): string;
 var
   V: TJSONValue;
