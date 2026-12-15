@@ -1,4 +1,4 @@
-program TaskMobile;
+﻿program TaskMobile;
 
 uses
   System.StartUpCopy,
