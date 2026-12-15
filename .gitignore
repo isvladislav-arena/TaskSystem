@@ -8,3 +8,4 @@ www/photos/*
 .DS_Store
 *.dcu
 *.local
+*.exe
