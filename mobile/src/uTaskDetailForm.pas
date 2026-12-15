@@ -21,6 +21,8 @@ type
     FFact: TLabel;
     FEmployees: TLabel;
     FDescription: TLabel;
+    FBarTitle: TLabel;
+    FTask: TTaskItem;
     procedure BuildUI;
     procedure DoCloseForm(Sender: TObject);
     function MakeLabel(const ACaption, AValue: string; ASize: Single;
@@ -81,6 +83,7 @@ begin
   BtnClose.OnClick := DoCloseForm;
 
   BarTitle := TLabel.Create(Self);
+  FBarTitle := BarTitle;
   BarTitle.Parent := Bar;
   BarTitle.Align := TAlignLayout.Client;
   BarTitle.Text := 'Задача';
@@ -180,6 +183,9 @@ end;
 
 procedure TTaskDetailForm.SetTask(const ATask: TTaskItem);
 begin
+  FTask := ATask;
+  Caption := 'Задача #' + ATask.Id.ToString;
+  FBarTitle.Text := ATask.Name;
   FTitle.Text := ATask.Name;
   FProject.Text := 'Проект: ' + IfThen(ATask.ProjectName <> '', ATask.ProjectName, '—');
   FPriority.Text := 'Приоритет: ' + PriorityLabel(ATask.Priority);
@@ -205,7 +211,8 @@ end;
 
 procedure TTaskDetailForm.DoCloseForm(Sender: TObject);
 begin
-  Close;
+  // Завершаем модальный цикл (владелец формы освободит её после ShowModal).
+  ModalResult := mrCancel;
 end;
 
 end.

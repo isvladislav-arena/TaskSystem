@@ -481,16 +481,15 @@ begin
             ShowError(Err);
             Exit;
           end;
-          Detail := TTaskDetailForm.Create(Self);
+          // Модальную форму создаём без владельца и уничтожаем сами,
+          // после того как она закрылась. Освобождение внутри колбэка
+          // ShowModal приводит к «Invalid pointer operation».
+          Detail := TTaskDetailForm.Create(nil);
           try
             Detail.SetTask(Task);
-            Detail.ShowModal(procedure(ModalResult: TModalResult)
-              begin
-                Detail.Free;
-              end);
-          except
+            Detail.ShowModal;
+          finally
             Detail.Free;
-            raise;
           end;
         end);
     end);
