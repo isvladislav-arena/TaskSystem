@@ -4,11 +4,12 @@ interface
 
 uses
   System.SysUtils, System.Types, System.UITypes, System.Classes, System.Generics.Collections,
-  System.Threading, System.IOUtils, System.StrUtils,
+  System.Threading, System.StrUtils,
   FMX.Types, FMX.Controls, FMX.Forms, FMX.Graphics, FMX.StdCtrls, FMX.Objects,
   FMX.Edit, FMX.Layouts, FMX.ListView, FMX.ListView.Appearances,
   FMX.Platform, FMX.FontManager,
-  uModels, uDM, uTaskDetailForm;
+  uModels, uDM, uTaskDetailForm,
+  System.IOUtils;
 
 type
   TMainForm = class(TForm)
@@ -134,12 +135,12 @@ begin
     IFMXFontManagerService, FontManager) then
     Exit;
   Candidates := [
-    TPath.Combine('assets', 'Exo2-Regular.ttf'),
-    TPath.Combine('assets', 'Exo2-Bold.ttf'),
-    TPath.Combine(ExtractFilePath(ParamStr(0)), 'assets', 'Exo2-Regular.ttf'),
-    TPath.Combine(ExtractFilePath(ParamStr(0)), 'assets', 'Exo2-Bold.ttf'),
-    TPath.Combine(TPath.GetDocumentsPath, 'Exo2-Regular.ttf'),
-    TPath.Combine(TPath.GetDocumentsPath, 'Exo2-Bold.ttf')
+    System.IOUtils.TPath.Combine('assets', 'Exo2-Regular.ttf'),
+    System.IOUtils.TPath.Combine('assets', 'Exo2-Bold.ttf'),
+    System.IOUtils.TPath.Combine(ExtractFilePath(ParamStr(0)), 'assets', 'Exo2-Regular.ttf'),
+    System.IOUtils.TPath.Combine(ExtractFilePath(ParamStr(0)), 'assets', 'Exo2-Bold.ttf'),
+    System.IOUtils.TPath.Combine(System.IOUtils.TPath.GetDocumentsPath, 'Exo2-Regular.ttf'),
+    System.IOUtils.TPath.Combine(System.IOUtils.TPath.GetDocumentsPath, 'Exo2-Bold.ttf')
   ];
   for I := 0 to High(Candidates) do
   begin
@@ -161,10 +162,10 @@ var
   I: Integer;
 begin
   Candidates := [
-    TPath.Combine('assets', 'logo.png'),
-    TPath.Combine(TPath.GetDocumentsPath, 'logo.png'),
-    TPath.Combine(ExtractFilePath(ParamStr(0)), 'assets', 'logo.png'),
-    TPath.Combine(ExtractFilePath(ParamStr(0)), 'logo.png')
+    System.IOUtils.TPath.Combine('assets', 'logo.png'),
+    System.IOUtils.TPath.Combine(System.IOUtils.TPath.GetDocumentsPath, 'logo.png'),
+    System.IOUtils.TPath.Combine(ExtractFilePath(ParamStr(0)), 'assets', 'logo.png'),
+    System.IOUtils.TPath.Combine(ExtractFilePath(ParamStr(0)), 'logo.png')
   ];
   for I := 0 to High(Candidates) do
   begin
@@ -188,7 +189,7 @@ end;
 
 function TMainForm.SessionPath: string;
 begin
-  Result := TPath.Combine(TPath.GetDocumentsPath, 'taskmobile_session.txt');
+  Result := System.IOUtils.TPath.Combine(System.IOUtils.TPath.GetDocumentsPath, 'taskmobile_session.txt');
 end;
 
 procedure TMainForm.SaveSession;
@@ -235,6 +236,8 @@ procedure TMainForm.DoLogin(Sender: TObject);
 var
   Login, Password, Err: string;
   Ok: Boolean;
+  Work: TProc;
+  Ui: TThreadProcedure;
 begin
   Login := EditLogin.Text.Trim;
   Password := EditPassword.Text;
@@ -246,43 +249,57 @@ begin
 
   LoginErrorLabel.Text := '';
   SetBusy(True);
-  TTask.Run(procedure
+
+  // Анонимные методы вынесены в типизированные переменные — так компилятору
+  // не нужно выводить их тип в списке аргументов (надёжнее при перегрузках).
+  Ui := procedure
+    begin
+      SetBusy(False);
+      if Ok then
+      begin
+        SaveSession;
+        UserNameLabel.Text := FDM.Employee.FullName +
+          ' · ' + FDM.Employee.Position;
+        HideLogin;
+        RefreshTasks(nil);
+      end
+      else
+        LoginErrorLabel.Text := Err;
+    end;
+
+  Work := procedure
     begin
       Ok := FDM.Login(Login, Password, Err);
-      TThread.Queue(nil, procedure
-        begin
-          SetBusy(False);
-          if Ok then
-          begin
-            SaveSession;
-            UserNameLabel.Text := FDM.Employee.FullName +
-              ' · ' + FDM.Employee.Position;
-            HideLogin;
-            RefreshTasks(nil);
-          end
-          else
-            LoginErrorLabel.Text := Err;
-        end);
-    end);
+      TThread.Queue(nil, Ui);
+    end;
+
+  TTask.Run(Work);
 end;
 
 procedure TMainForm.DoLogout(Sender: TObject);
 var
   Err: string;
+  Work: TProc;
+  Ui: TThreadProcedure;
 begin
   SetBusy(True);
-  TTask.Run(procedure
+
+  Ui := procedure
+    begin
+      SetBusy(False);
+      ClearSession;
+      TaskList.Items.Clear;
+      UserNameLabel.Text := '';
+      ShowLogin;
+    end;
+
+  Work := procedure
     begin
       FDM.Logout(Err);
-      TThread.Queue(nil, procedure
-        begin
-          SetBusy(False);
-          ClearSession;
-          TaskList.Items.Clear;
-          UserNameLabel.Text := '';
-          ShowLogin;
-        end);
-    end);
+      TThread.Queue(nil, Ui);
+    end;
+
+  TTask.Run(Work);
 end;
 
 { ---------- Список задач ---------- }
@@ -317,33 +334,40 @@ var
   Tasks: TArray<TTaskItem>;
   Err: string;
   Ok: Boolean;
+  Work: TProc;
+  Ui: TThreadProcedure;
 begin
   SetBusy(True);
-  TTask.Run(procedure
+
+  Ui := procedure
+    begin
+      SetBusy(False);
+      if not Ok then
+      begin
+        if Err.Contains('токен') then
+        begin
+          ClearSession;
+          ShowLogin;
+          LoginErrorLabel.Text := 'Сессия истекла. Войдите снова.';
+        end
+        else
+          ShowError(Err);
+        Exit;
+      end;
+      FillList(Tasks);
+      if Length(Tasks) = 0 then
+        ShowError('Задачи не найдены.')
+      else
+        StatusLabel.Visible := False;
+    end;
+
+  Work := procedure
     begin
       Ok := FDM.LoadTasks(FFilter, Tasks, Err);
-      TThread.Queue(nil, procedure
-        begin
-          SetBusy(False);
-          if not Ok then
-          begin
-            if Err.Contains('токен') then
-            begin
-              ClearSession;
-              ShowLogin;
-              LoginErrorLabel.Text := 'Сессия истекла. Войдите снова.';
-            end
-            else
-              ShowError(Err);
-            Exit;
-          end;
-          FillList(Tasks);
-          if Length(Tasks) = 0 then
-            ShowError('Задачи не найдены.')
-          else
-            StatusLabel.Visible := False;
-        end);
-    end);
+      TThread.Queue(nil, Ui);
+    end;
+
+  TTask.Run(Work);
 end;
 
 procedure TMainForm.FilterClick(Sender: TObject);
@@ -409,6 +433,8 @@ var
   Ok: Boolean;
   Detail: TTaskDetailForm;
   Idx: Integer;
+  Work: TProc;
+  Ui: TThreadProcedure;
 begin
   if TaskList.Selected = nil then
     Exit;
@@ -418,29 +444,34 @@ begin
   Id := FIds[Idx];
 
   SetBusy(True);
-  TTask.Run(procedure
+
+  Ui := procedure
+    begin
+      SetBusy(False);
+      if not Ok then
+      begin
+        ShowError(Err);
+        Exit;
+      end;
+      // Модальную форму создаём без владельца и уничтожаем сами,
+      // после того как она закрылась. Освобождение внутри колбэка
+      // ShowModal приводит к «Invalid pointer operation».
+      Detail := TTaskDetailForm.Create(nil);
+      try
+        Detail.SetTask(Task);
+        Detail.ShowModal;
+      finally
+        Detail.Free;
+      end;
+    end;
+
+  Work := procedure
     begin
       Ok := FDM.LoadTask(Id, Task, Err);
-      TThread.Queue(nil, procedure
-        begin
-          SetBusy(False);
-          if not Ok then
-          begin
-            ShowError(Err);
-            Exit;
-          end;
-          // Модальную форму создаём без владельца и уничтожаем сами,
-          // после того как она закрылась. Освобождение внутри колбэка
-          // ShowModal приводит к «Invalid pointer operation».
-          Detail := TTaskDetailForm.Create(nil);
-          try
-            Detail.SetTask(Task);
-            Detail.ShowModal;
-          finally
-            Detail.Free;
-          end;
-        end);
-    end);
+      TThread.Queue(nil, Ui);
+    end;
+
+  TTask.Run(Work);
 end;
 
 { ---------- Служебные ---------- }
