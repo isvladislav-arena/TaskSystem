@@ -10,6 +10,10 @@ uses
 
 type
   TTaskDetailForm = class(TForm)
+  published
+    { На этот обработчик ссылается uTaskDetailForm.fmx (OnCreate) —
+      стриминг ищет опубликованные методы. }
+    procedure FormCreate(Sender: TObject);
   private
     FTitle: TLabel;
     FProject: TLabel;
@@ -34,7 +38,6 @@ type
     CardProgress: TRectangle;
     CardEmployees: TRectangle;
     CardDescription: TRectangle;
-    procedure FormCreate(Sender: TObject);
     procedure DoCloseForm(Sender: TObject);
   public
     constructor Create(AOwner: TComponent); override;

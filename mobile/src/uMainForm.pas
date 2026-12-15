@@ -13,6 +13,12 @@ uses
 
 type
   TMainForm = class(TForm)
+  published
+    { Обработчики, на которые ссылается uMainForm.fmx (OnCreate, TaskList.OnClick).
+      Стримингу нужны опубликованные методы — иначе EReadError
+      «Invalid property value» при загрузке формы. }
+    procedure FormCreate(Sender: TObject);
+    procedure ListClick(Sender: TObject);
   private
     FDM: TDM;
     FFilter: string;            // active | done | all
@@ -57,14 +63,12 @@ type
     LoginErrorLabel: TLabel;
     Busy: TAniIndicator;
 
-    procedure FormCreate(Sender: TObject);
     procedure RegisterAppFonts;
     procedure ApplyLogo;
     procedure DoLogin(Sender: TObject);
     procedure DoLogout(Sender: TObject);
     procedure DoRefresh(Sender: TObject);
     procedure FilterClick(Sender: TObject);
-    procedure ListClick(Sender: TObject);
     procedure SetBusy(const ABusy: Boolean);
     procedure ShowError(const AMsg: string);
     procedure ShowLogin;
