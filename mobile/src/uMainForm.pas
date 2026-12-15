@@ -7,6 +7,7 @@ uses
   System.Threading, System.IOUtils, System.StrUtils,
   FMX.Types, FMX.Controls, FMX.Forms, FMX.Graphics, FMX.StdCtrls, FMX.Objects,
   FMX.Edit, FMX.Layouts, FMX.ListView, FMX.ListView.Appearances,
+  FMX.Platform, FMX.FontManager,
   uModels, uDM, uTaskDetailForm;
 
 type
@@ -56,6 +57,7 @@ type
     Busy: TAniIndicator;
 
     procedure FormCreate(Sender: TObject);
+    procedure RegisterAppFonts;
     procedure ApplyLogo;
     procedure DoLogin(Sender: TObject);
     procedure DoLogout(Sender: TObject);
@@ -112,9 +114,44 @@ begin
   BtnDone.OnClick := FilterClick;
   BtnAll.OnClick := FilterClick;
 
+  RegisterAppFonts;
   ApplyLogo;
   ApplyFilterHighlight;
   LoadSession;
+end;
+
+{ Регистрация шрифта Exo 2 (кириллица) в рантайме.
+  TTF должен лежать рядом с исполняемым файлом (папка assets) или в каталоге
+  документов. Если файла нет — приложение работает с системным шрифтом,
+  на логику это не влияет. }
+procedure TMainForm.RegisterAppFonts;
+var
+  Candidates: TArray<string>;
+  I: Integer;
+  FontManager: IFMXFontManagerService;
+begin
+  if not TPlatformServices.Current.SupportsPlatformService(
+    IFMXFontManagerService, FontManager) then
+    Exit;
+  Candidates := [
+    TPath.Combine('assets', 'Exo2-Regular.ttf'),
+    TPath.Combine('assets', 'Exo2-Bold.ttf'),
+    TPath.Combine(ExtractFilePath(ParamStr(0)), 'assets', 'Exo2-Regular.ttf'),
+    TPath.Combine(ExtractFilePath(ParamStr(0)), 'assets', 'Exo2-Bold.ttf'),
+    TPath.Combine(TPath.GetDocumentsPath, 'Exo2-Regular.ttf'),
+    TPath.Combine(TPath.GetDocumentsPath, 'Exo2-Bold.ttf')
+  ];
+  for I := 0 to High(Candidates) do
+  begin
+    if FileExists(Candidates[I]) then
+    begin
+      try
+        FontManager.AddCustomFontFromFile(Candidates[I]);
+      except
+        // шрифт не зарегистрировался — пропускаем, приложение продолжит работу
+      end;
+    end;
+  end;
 end;
 
 { Логотип из файла assets/logo.png; если файла нет — текстовая надпись }

@@ -155,11 +155,17 @@ mobile/icons/android/
 В проекте лежат начертания `mobile/assets/Exo2-Regular.ttf` и `Exo2-Bold.ttf`
 (кириллица включена). Обычный системный способ подключения шрифта на мобильных
 платформах не работает, поэтому шрифт регистрируется в рантайме (см.
-`RegisterAppFont` в `uMainForm.pas`): через `IFMXFontManagerService`
-(`FMX.FontManager`) или, если в проекте используется Skia4Delphi, через
-`TSkDefaultProviders.RegisterTypeface`. В `.fmx` шрифт указан как
-`TextSettings.Font.Family = 'Exo 2'`; если регистрация по каким-то причинам не
-выполнилась, приложение просто возьмёт системный шрифт — на логику это не влияет.
+`RegisterAppFonts` в `uMainForm.pas`): через `IFMXFontManagerService`
+(`FMX.FontManager`, сервис запрашивается через `TPlatformServices.Current`), то
+есть `AddCustomFontFromFile`. Если в проекте используется Skia4Delphi, тот же
+результат даёт `TSkDefaultProviders.RegisterTypeface`.
+
+Файл `.ttf` должен существовать всё время работы приложения, поэтому его нужно
+**развернуть рядом с исполняемым файлом**: *Project → Deployment* → добавить
+`assets\Exo2-Regular.ttf` и `assets\Exo2-Bold.ttf` с путём назначения
+`.\assets\` (для Win32/Win64 — рядом с `.exe`, для Android — в папку `assets`
+пакета). Если файла нет, приложение просто возьмёт системный шрифт — на логику
+это не влияет. В `.fmx` шрифт указан как `TextSettings.Font.Family = 'Exo 2'`.
 
 ### Сборка
 1. Откройте `mobile/TaskMobile.dproj` в RAD Studio 13.2 (или создайте проект
