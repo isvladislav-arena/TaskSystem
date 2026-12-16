@@ -9,7 +9,8 @@ uses
   FMX.Edit, FMX.Layouts, FMX.ListView, FMX.ListView.Appearances,
   FMX.Platform, FMX.FontManager,
   uModels, uDM, uTaskDetailForm,
-  System.IOUtils;
+  System.IOUtils, FMX.ListView.Types, FMX.ListView.Adapters.Base,
+  FMX.Controls.Presentation;
 
 type
   TMainForm = class(TForm)
