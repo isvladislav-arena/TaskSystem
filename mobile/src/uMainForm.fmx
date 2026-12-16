@@ -15,7 +15,7 @@
   object HeaderRect: TRectangle
     Align = Top
     Fill.Color = xFFE6E6E6
-    HitTest = False
+    HitTest = True
     Size.Width = 380.000000000000000000
     Size.Height = 56.000000000000000000
     Size.PlatformDefault = False
@@ -92,6 +92,7 @@
       Size.Height = 56.000000000000000000
       Size.PlatformDefault = False
       object BtnRefresh: TRectangle
+        HitTest = True
         Align = Left
         Fill.Color = xFFE8590C
         Margins.Right = 8.000000000000000000
@@ -117,6 +118,7 @@
         end
       end
       object BtnExit: TRectangle
+        HitTest = True
         Align = Left
         Fill.Color = xFF0B5C3B
         Position.X = 92.000000000000000000
@@ -145,6 +147,7 @@
   object UserPanel: TRectangle
     Align = Top
     Fill.Color = claWhite
+    HitTest = True
     Position.Y = 56.000000000000000000
     Size.Width = 380.000000000000000000
     Size.Height = 40.000000000000000000
@@ -166,6 +169,7 @@
   end
   object FilterBar: TLayout
     Align = Top
+    HitTest = True
     Padding.Left = 12.000000000000000000
     Padding.Top = 6.000000000000000000
     Padding.Right = 12.000000000000000000
@@ -176,6 +180,7 @@
     Size.PlatformDefault = False
     TabOrder = 3
     object BtnActive: TRectangle
+      HitTest = True
       Align = Left
       Fill.Color = xFFE8590C
       Margins.Right = 8.000000000000000000
@@ -201,6 +206,7 @@
       end
     end
     object BtnDone: TRectangle
+      HitTest = True
       Align = Left
       Fill.Color = claWhite
       Margins.Right = 8.000000000000000000
@@ -225,6 +231,7 @@
       end
     end
     object BtnAll: TRectangle
+      HitTest = True
       Align = Left
       Fill.Color = claWhite
       Position.X = 252.000000000000000000
@@ -276,6 +283,7 @@
   end
   object LoginPanel: TRectangle
     Align = Center
+    HitTest = True
     Fill.Color = claWhite
     Size.Width = 340.000000000000000000
     Size.Height = 320.000000000000000000
@@ -310,6 +318,7 @@
       Text = #1051#1086#1075#1080#1085
     end
     object EditLogin: TEdit
+      HitTest = True
       Touch.InteractiveGestures = [LongTap, DoubleTap]
       Align = Top
       TextSettings.Font.Family = 'Exo 2'
@@ -337,6 +346,7 @@
       Text = #1055#1072#1088#1086#1083#1100
     end
     object EditPassword: TEdit
+      HitTest = True
       Touch.InteractiveGestures = [LongTap, DoubleTap]
       Align = Top
       Password = True
@@ -354,6 +364,7 @@
       StyledSettings = []
     end
     object BtnLogin: TRectangle
+      HitTest = True
       Align = Top
       Fill.Color = xFF0B5C3B
       Margins.Left = 18.000000000000000000

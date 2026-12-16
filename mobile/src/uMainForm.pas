@@ -7,7 +7,7 @@ uses
   System.Threading, System.StrUtils,
   FMX.Types, FMX.Controls, FMX.Forms, FMX.Graphics, FMX.StdCtrls, FMX.Objects,
   FMX.Edit, FMX.Layouts, FMX.ListView, FMX.ListView.Appearances,
-  FMX.Platform, FMX.FontManager,
+  FMX.Platform, FMX.FontManager, FMX.Dialogs,
   uModels, uDM, uTaskDetailForm,
   System.IOUtils, FMX.ListView.Types, FMX.ListView.Adapters.Base,
   FMX.Controls.Presentation;
@@ -89,6 +89,13 @@ type
     procedure ApplyFilterHighlight;
     procedure FillList(const ATasks: TArray<TTaskItem>);
     procedure RefreshTasks(Sender: TObject);
+    { --- ВРЕМЕННАЯ ДИАГНОСТИКА (удалить после отладки) --- }
+    procedure DiagLog(const AMsg: string);
+    function DiagHitName(const AX, AY: Single): string;
+    function DiagDump: string;
+    procedure ScheduleDiagDump;
+    procedure FormMouseDownDiag(Sender: TObject; Button: TMouseButton;
+      Shift: TShiftState; X, Y: Single);
   public
     constructor Create(AOwner: TComponent); override;
     destructor Destroy; override;
@@ -146,6 +153,14 @@ begin
   ApplyLogo;
   ApplyFilterHighlight;
   LoadSession;
+
+  { --- ВРЕМЕННАЯ ДИАГНОСТИКА (удалить после отладки) --- }
+  OnMouseDown := FormMouseDownDiag;
+  try
+    DiagLog(DiagDump);
+  except
+  end;
+  ScheduleDiagDump;
 end;
 
 { Регистрация шрифта Exo 2 (кириллица) в рантайме.
@@ -614,6 +629,129 @@ end;
 procedure TMainForm.HideLogin;
 begin
   LoginPanel.Visible := False;
+end;
+
+{ ==================== ВРЕМЕННАЯ ДИАГНОСТИКА (удалить после отладки) ==================== }
+
+procedure TMainForm.DiagLog(const AMsg: string);
+var
+  Path: string;
+begin
+  try
+    Path := System.IOUtils.TPath.Combine(
+      System.IOUtils.TPath.GetDocumentsPath, 'taskmobile_diag.txt');
+    TFile.AppendAllText(Path,
+      FormatDateTime('hh:nn:ss.zzz', Now) + '  ' + AMsg + sLineBreak);
+  except
+    // диагностика не должна влиять на приложение
+  end;
+end;
+
+function TMainForm.DiagHitName(const AX, AY: Single): string;
+var
+  Obj: IControl;
+  Intf: IControl;
+  I: Integer;
+begin
+  Result := 'nil';
+  Obj := ObjectAtPoint(ClientToScreen(PointF(AX, AY)));
+  if Obj = nil then
+    Exit;
+  for I := 0 to ChildrenCount - 1 do
+    if Supports(Children[I], IControl, Intf) and (Intf = Obj) then
+      Exit(Children[I].ClassName + '#' + IntToStr(I));
+  Result := 'other';
+end;
+
+function TMainForm.DiagDump: string;
+var
+  Lines: TStringList;
+  I: Integer;
+  Intf: IControl;
+
+  function Hit(const ARect: TRectF): string;
+  begin
+    Result := DiagHitName(ARect.Left + (ARect.Right - ARect.Left) / 2,
+      ARect.Top + (ARect.Bottom - ARect.Top) / 2);
+  end;
+
+begin
+  Lines := TStringList.Create;
+  try
+    Lines.Add('=== DIAG ' + FormatDateTime('hh:nn:ss.zzz', Now) + ' ===');
+    Lines.Add(Format('form W=%.0f H=%.0f L=%.0f T=%.0f',
+      [Width, Height, Left, Top]));
+    Lines.Add(Format('scale(by rect)=%.3f',
+      [LoginPanel.AbsoluteRect.Width / LoginPanel.Width]));
+    Lines.Add('ChildrenCount=' + IntToStr(ChildrenCount));
+    for I := 0 to ChildrenCount - 1 do
+    begin
+      if Supports(Children[I], IControl, Intf) then
+        Lines.Add(Format('[%d] %s IControl=1 GetVisible=%d', [I,
+          Children[I].ClassName, Ord(Intf.GetVisible)]))
+      else
+        Lines.Add(Format('[%d] %s IControl=0', [I, Children[I].ClassName]));
+    end;
+    Lines.Add(Format('LoginPanel abs=(%.0f,%.0f)-(%.0f,%.0f) vis=%d en=%d',
+      [LoginPanel.AbsoluteRect.Left, LoginPanel.AbsoluteRect.Top,
+       LoginPanel.AbsoluteRect.Right, LoginPanel.AbsoluteRect.Bottom,
+       Ord(LoginPanel.Visible), Ord(LoginPanel.Enabled)]));
+    Lines.Add(Format('TaskList abs=(%.0f,%.0f)-(%.0f,%.0f) vis=%d en=%d focused=%d',
+      [TaskList.AbsoluteRect.Left, TaskList.AbsoluteRect.Top,
+       TaskList.AbsoluteRect.Right, TaskList.AbsoluteRect.Bottom,
+       Ord(TaskList.Visible), Ord(TaskList.Enabled), Ord(TaskList.IsFocused)]));
+    Lines.Add(Format('EditLogin abs=(%.0f,%.0f)-(%.0f,%.0f) vis=%d en=%d canfocus=%d ro=%d tab=%d focused=%d',
+      [EditLogin.AbsoluteRect.Left, EditLogin.AbsoluteRect.Top,
+       EditLogin.AbsoluteRect.Right, EditLogin.AbsoluteRect.Bottom,
+       Ord(EditLogin.Visible), Ord(EditLogin.Enabled), Ord(EditLogin.CanFocus),
+       Ord(EditLogin.ReadOnly), Integer(EditLogin.TabOrder), Ord(EditLogin.IsFocused)]));
+    Lines.Add(Format('EditPassword vis=%d en=%d tab=%d',
+      [Ord(EditPassword.Visible), Ord(EditPassword.Enabled),
+       Integer(EditPassword.TabOrder)]));
+    Lines.Add(Format('BtnLogin abs=(%.0f,%.0f)-(%.0f,%.0f) en=%d tab=%d',
+      [BtnLogin.AbsoluteRect.Left, BtnLogin.AbsoluteRect.Top,
+       BtnLogin.AbsoluteRect.Right, BtnLogin.AbsoluteRect.Bottom,
+       Ord(BtnLogin.Enabled), Integer(BtnLogin.TabOrder)]));
+    Lines.Add('hit HeaderRect   = ' + Hit(HeaderRect.AbsoluteRect));
+    Lines.Add('hit BtnRefresh   = ' + Hit(BtnRefresh.AbsoluteRect));
+    Lines.Add('hit BtnActive    = ' + Hit(BtnActive.AbsoluteRect));
+    Lines.Add('hit TaskList     = ' + Hit(TaskList.AbsoluteRect));
+    Lines.Add('hit EditLogin    = ' + Hit(EditLogin.AbsoluteRect));
+    Lines.Add('hit EditPassword = ' + Hit(EditPassword.AbsoluteRect));
+    Lines.Add('hit BtnLogin     = ' + Hit(BtnLogin.AbsoluteRect));
+    Lines.Add('hit LoginPanel   = ' + Hit(LoginPanel.AbsoluteRect));
+    Lines.Add('hit formCenter   = ' + DiagHitName(Width / 2, Height / 2));
+    Lines.Add('=== END DIAG ===');
+    Result := Lines.Text;
+  finally
+    Lines.Free;
+  end;
+end;
+
+procedure TMainForm.ScheduleDiagDump;
+var
+  Work: TProc;
+  Ui: TThreadProcedure;
+begin
+  Ui := procedure
+    begin
+      try
+        ShowMessage(Copy(DiagDump, 1, 1500));
+      except
+      end;
+    end;
+  Work := procedure
+    begin
+      System.SysUtils.Sleep(1500);
+      TThread.Queue(nil, Ui);
+    end;
+  TTask.Run(Work);
+end;
+
+procedure TMainForm.FormMouseDownDiag(Sender: TObject; Button: TMouseButton;
+  Shift: TShiftState; X, Y: Single);
+begin
+  DiagLog(Format('FORM-MD button=%d x=%.0f y=%.0f', [Ord(Button), X, Y]));
 end;
 
 end.
