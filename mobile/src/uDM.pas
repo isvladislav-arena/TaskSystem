@@ -18,6 +18,7 @@ type
     FToken: string;
     FEmployee: TEmployeeInfo;
     FBaseURL: string;
+    FLastStatusCode: Integer;
     function AuthHeaders: TArray<TNameValuePair>;
   public
     constructor Create(AOwner: TComponent); override;
@@ -25,6 +26,8 @@ type
     property BaseURL: string read FBaseURL write FBaseURL;
     property Token: string read FToken write FToken;
     property Employee: TEmployeeInfo read FEmployee;
+    { HTTP-код последнего ответа (0 — ответа не было) }
+    property LastStatusCode: Integer read FLastStatusCode;
 
     function Login(const ALogin, APassword: string; out AError: string): Boolean;
     function Logout(out AError: string): Boolean;
@@ -95,6 +98,7 @@ begin
   // Для Android-эмулятора при отладке на локальной машине: http://10.0.2.2:8080/api
   FBaseURL := 'http://195.208.92.81/task/api';
   FToken := '';
+  FLastStatusCode := 0;
   FillChar(FEmployee, SizeOf(FEmployee), 0);
 end;
 
@@ -120,6 +124,7 @@ var
 begin
   Result := False;
   AError := '';
+  FLastStatusCode := 0;
   Root := nil;
   Data := nil;
   Emp := nil;
@@ -140,6 +145,7 @@ begin
         Body.Free;
       end;
 
+      FLastStatusCode := Resp.StatusCode;
       if Resp.StatusCode <> 200 then
       begin
         AError := Format('Ошибка сервера (HTTP %d)', [Resp.StatusCode]);
@@ -188,6 +194,7 @@ var
 begin
   Result := False;
   AError := '';
+  FLastStatusCode := 0;
   if FToken = '' then
   begin
     Result := True;
@@ -199,6 +206,7 @@ begin
       HTTP.ConnectionTimeout := 8000;
       HTTP.ResponseTimeout := 12000;
       Resp := HTTP.Post(FBaseURL + '/logout.php', TStream(nil), nil, AuthHeaders);
+      FLastStatusCode := Resp.StatusCode;
       Result := Resp.StatusCode = 200;
     except
       on E: Exception do
@@ -222,6 +230,7 @@ var
 begin
   Result := False;
   AError := '';
+  FLastStatusCode := 0;
   SetLength(ATasks, 0);
   HTTP := THTTPClient.Create;
   try
@@ -229,6 +238,7 @@ begin
       HTTP.ConnectionTimeout := 10000;
       HTTP.ResponseTimeout := 20000;
       Resp := HTTP.Get(FBaseURL + '/tasks.php?status=' + AStatus, nil, AuthHeaders);
+      FLastStatusCode := Resp.StatusCode;
       if Resp.StatusCode <> 200 then
       begin
         AError := Format('Ошибка сервера (HTTP %d)', [Resp.StatusCode]);
@@ -276,12 +286,14 @@ var
 begin
   Result := False;
   AError := '';
+  FLastStatusCode := 0;
   HTTP := THTTPClient.Create;
   try
     try
       HTTP.ConnectionTimeout := 10000;
       HTTP.ResponseTimeout := 20000;
       Resp := HTTP.Get(FBaseURL + '/tasks.php?id=' + AId.ToString, nil, AuthHeaders);
+      FLastStatusCode := Resp.StatusCode;
       if Resp.StatusCode <> 200 then
       begin
         AError := Format('Ошибка сервера (HTTP %d)', [Resp.StatusCode]);

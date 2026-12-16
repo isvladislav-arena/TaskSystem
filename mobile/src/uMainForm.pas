@@ -81,6 +81,11 @@ type
     procedure ClearSession;
     procedure LoadSession;
     function SessionPath: string;
+    { Положение главного окна (только Windows) }
+    function WindowPosPath: string;
+    procedure CenterOnPrimaryScreen;
+    function RestoreWindowPosition: Boolean;
+    procedure SaveWindowPosition;
     procedure ApplyFilterHighlight;
     procedure FillList(const ATasks: TArray<TTaskItem>);
     procedure RefreshTasks(Sender: TObject);
@@ -106,6 +111,10 @@ end;
 
 destructor TMainForm.Destroy;
 begin
+  {$IFDEF MSWINDOWS}
+  // Последняя позиция окна сохраняется при выходе из приложения
+  SaveWindowPosition;
+  {$ENDIF}
   FIds.Free;
   FDM.Free;
   inherited;
@@ -115,6 +124,16 @@ end;
 
 procedure TMainForm.FormCreate(Sender: TObject);
 begin
+  // Положение главного окна (только Windows): при первом запуске окно
+  // центрируется относительно главного (первого) экрана, при последующих —
+  // возвращается на последнюю сохранённую позицию. Position = DesktopCenter
+  // в .fmx нужен мобильным платформам, поэтому здесь он отключается.
+  {$IFDEF MSWINDOWS}
+  Position := TFormPosition.Designed;
+  if not RestoreWindowPosition then
+    CenterOnPrimaryScreen;
+  {$ENDIF}
+
   // Навигация: визуальная часть кнопок — в .fmx, обработчики — здесь
   BtnRefresh.OnClick := DoRefresh;
   BtnExit.OnClick := DoLogout;
@@ -229,6 +248,8 @@ begin
       Lines := TFile.ReadAllText(SessionPath).Split([sLineBreak]);
       if Length(Lines) >= 1 then
         FDM.Token := Lines[0].Trim;
+      // Считаем, что сессия жива; если сервер ответит 401, RefreshTasks
+      // сам очистит сессию и покажет панель входа.
       HideLogin;
       RefreshTasks(nil);
       Exit;
@@ -236,6 +257,89 @@ begin
     end;
   end;
   ShowLogin;
+end;
+
+{ ---------- Положение главного окна (Windows) ---------- }
+
+function TMainForm.WindowPosPath: string;
+begin
+  Result := System.IOUtils.TPath.Combine(
+    System.IOUtils.TPath.GetDocumentsPath, 'taskmobile_window.txt');
+end;
+
+{ Центрирование окна на главном (первом) экране }
+procedure TMainForm.CenterOnPrimaryScreen;
+var
+  ScreenService: IFMXScreenService;
+  Sz: TPointF;
+  L, T: Single;
+begin
+  if TPlatformServices.Current.SupportsPlatformService(
+    IFMXScreenService, ScreenService) then
+    Sz := ScreenService.GetScreenSize
+  else
+  begin
+    Sz.X := 1024;
+    Sz.Y := 768;
+  end;
+  L := (Sz.X - Width) / 2;
+  T := (Sz.Y - Height) / 2;
+  if L < 0 then
+    L := 0;
+  if T < 0 then
+    T := 0;
+  Left := Trunc(L);
+  Top := Trunc(T);
+end;
+
+{ Возврат последней позиции окна. True — если позиция найдена и применена. }
+function TMainForm.RestoreWindowPosition: Boolean;
+var
+  Lines: TArray<string>;
+  L, T: Integer;
+  ScreenService: IFMXScreenService;
+  Sz: TPointF;
+begin
+  Result := False;
+  if not FileExists(WindowPosPath) then
+    Exit;
+  try
+    Lines := TFile.ReadAllText(WindowPosPath).Split([sLineBreak]);
+    if Length(Lines) < 2 then
+      Exit;
+    L := StrToIntDef(Lines[0].Trim, -1);
+    T := StrToIntDef(Lines[1].Trim, -1);
+    if (L < 0) or (T < 0) then
+      Exit;
+    // Применяем только если окно остаётся на главном экране
+    if TPlatformServices.Current.SupportsPlatformService(
+      IFMXScreenService, ScreenService) then
+      Sz := ScreenService.GetScreenSize
+    else
+    begin
+      Sz.X := 1024;
+      Sz.Y := 768;
+    end;
+    if (L > Sz.X - 40) or (T > Sz.Y - 40) then
+      Exit;
+    Left := L;
+    Top := T;
+    Result := True;
+  except
+    Result := False;
+  end;
+end;
+
+procedure TMainForm.SaveWindowPosition;
+begin
+  try
+    if (Left < -10000) or (Top < -10000) then
+      Exit;
+    TFile.WriteAllText(WindowPosPath,
+      IntToStr(Left) + sLineBreak + IntToStr(Top) + sLineBreak);
+  except
+    // сохранение позиции не критично
+  end;
 end;
 
 { ---------- Вход / выход ---------- }
@@ -352,7 +456,8 @@ begin
       SetBusy(False);
       if not Ok then
       begin
-        if Err.Contains('токен') then
+        // 401 — токен отсутствует или просрочен: показываем панель входа
+        if FDM.LastStatusCode = 401 then
         begin
           ClearSession;
           ShowLogin;

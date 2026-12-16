@@ -1,4 +1,4 @@
-object MainForm: TMainForm
+﻿object MainForm: TMainForm
   Left = 0
   Top = 0
   Caption = #1047#1040#1044#1040#1063#1048
@@ -25,6 +25,7 @@ object MainForm: TMainForm
         item
         end>
       Align = Left
+      HitTest = False
       Margins.Left = 10.000000000000000000
       Margins.Top = 18.000000000000000000
       Margins.Bottom = 18.000000000000000000
@@ -393,6 +394,7 @@ object MainForm: TMainForm
     end
     object Busy: TAniIndicator
       Align = Center
+      HitTest = False
       Size.Width = 40.000000000000000000
       Size.Height = 40.000000000000000000
       Size.PlatformDefault = False
