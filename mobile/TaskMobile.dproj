@@ -29,6 +29,7 @@
     <DCC_DcuOutput>.\$(Platform)\$(Config)</DCC_DcuOutput>
     <DCC_ExeOutput>.\$(Platform)\$(Config)</DCC_ExeOutput>
     <DCC_UnitSearchPath>src;$(DCC_UnitSearchPath)</DCC_UnitSearchPath>
+    <DCC_RuntimePackages>false</DCC_RuntimePackages>
   </PropertyGroup>
   <PropertyGroup Condition="('$(Base)'=='true') and ('$(Platform)'=='Win32')">
     <Icon_MainIcon>AppIcon.ico</Icon_MainIcon>
@@ -51,6 +52,7 @@
       <MainSource>MainSource</MainSource>
     </DelphiCompile>
     <DCCReference Include="src\uModels.pas"/>
+    <DCCReference Include="src\FMX.Platform.Screen.Win.pas"/>
     <DCCReference Include="src\uDM.pas">
       <Form>DM</Form>
       <FormType>dfm</FormType>
