@@ -196,7 +196,7 @@ object TaskDetailForm: TTaskDetailForm
           Size.PlatformDefault = False
           Max = 100.000000000000000000
           Value = 0.000000000000000000
-          Orientation = orHorizontal
+          Orientation = Horizontal
         end
         object FProgressText: TLabel
           Align = Top
