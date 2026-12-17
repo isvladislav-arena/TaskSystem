@@ -948,6 +948,42 @@ var
       CalculateCell(ANextCol, ANextRow, ANextCol, ANextRow - 1);
   end;
 
+  function FillFromNeighbors(const ACol, ARow: Integer): Boolean;
+  var
+    C: TCell;
+
+    function HasValue(const APt: TPointF): Boolean;
+    begin
+      Result := (APt.X <> 0) or (APt.Y <> 0);
+    end;
+
+  begin
+    Result := False;
+    C := FTable[ACol, ARow];
+    if HasValue(C.LocationDP) then
+      Exit;
+    { X - from a horizontal neighbour }
+    if (ACol > Low(FTable)) and HasValue(FTable[ACol - 1, ARow].LocationDP) then
+      C.LocationDP.X := FTable[ACol - 1, ARow].LocationDP.X +
+        FTable[ACol - 1, ARow].SizePX.Width / FTable[ACol - 1, ARow].Scale.X
+    else if (ACol < High(FTable)) and HasValue(FTable[ACol + 1, ARow].LocationDP) then
+      C.LocationDP.X := FTable[ACol + 1, ARow].LocationDP.X -
+        C.SizePX.Width / C.Scale.X
+    else
+      Exit;
+    { Y - from a vertical neighbour }
+    if (ARow > Low(FTable[ACol])) and HasValue(FTable[ACol, ARow - 1].LocationDP) then
+      C.LocationDP.Y := FTable[ACol, ARow - 1].LocationDP.Y +
+        FTable[ACol, ARow - 1].SizePX.Height / FTable[ACol, ARow - 1].Scale.Y
+    else if (ARow < High(FTable[ACol])) and HasValue(FTable[ACol, ARow + 1].LocationDP) then
+      C.LocationDP.Y := FTable[ACol, ARow + 1].LocationDP.Y -
+        C.SizePX.Height / C.Scale.Y
+    else
+      Exit;
+    SetCellLocationDP(ACol, ARow, C.LocationDP);
+    Result := True;
+  end;
+
   procedure SetSize(var ATable: TTable<Boolean>; const AColumnCount, ARowCount: Integer);
   var
     Col: Integer;
@@ -971,6 +1007,7 @@ var
   Col: Integer;
   ZeroCol: Integer;
   ZeroRow: Integer;
+  Changed: Boolean;
 begin
   ZeroCol := -1;
   ZeroRow := -1;
@@ -1024,6 +1061,17 @@ begin
 
   if ZeroRow > Low(FTable[ZeroCol]) then
     CalculateCell(ZeroCol, ZeroRow, ZeroCol, ZeroRow - 1);
+
+  { Completion pass: the propagation above deliberately skips some cells (see
+    IsDerivedCell). Their LocationDP would stay 0, and PXToDP/DPToPX must never
+    read an unset cell (RSS-4146). Fill them from a horizontal/vertical neighbour. }
+  repeat
+    Changed := False;
+    for Col := Low(FTable) to High(FTable) do
+      for Row := Low(FTable[Col]) to High(FTable[Col]) do
+        if ((Col <> ZeroCol) or (Row <> ZeroRow)) and FillFromNeighbors(Col, Row) then
+          Changed := True;
+  until not Changed;
 end;
 
 class function TDpPxConverter.ScaleSize(const ASize: TSize; const AScale: TPointF): TSizeF;
@@ -1055,12 +1103,22 @@ var
   Row: Integer;
   Cell: TCell;
   CellPixel: TPoint;
+  HasLocation: Boolean;
 begin
   if DefineCellByPX(AValue, Col, Row) then
   begin
     Cell := FTable[Col, Row];
-    CellPixel := AValue - Cell.LocationPX;
-    Result := Cell.LocationDP + TPointF.Create(CellPixel.X / Cell.Scale.X, CellPixel.Y / Cell.Scale.Y);
+    HasLocation := (Cell.LocationDP.X <> 0) or (Cell.LocationDP.Y <> 0) or
+      ((Col = FZeroColumn) and (Row = FZeroRow));
+    if HasLocation and (Cell.Scale.X > 0) and (Cell.Scale.Y > 0) then
+    begin
+      CellPixel := AValue - Cell.LocationPX;
+      Result := Cell.LocationDP + TPointF.Create(CellPixel.X / Cell.Scale.X, CellPixel.Y / Cell.Scale.Y);
+    end
+    else
+      { cell is not calculated - fall back to the DP origin (defensive, RSS-4146) }
+      Result := TPointF.Create((AValue.X - FColumns[FZeroColumn]) / Cell.Scale.X,
+                               (AValue.Y - FRows[FZeroRow]) / Cell.Scale.Y);
   end
   else
     Result := AValue;

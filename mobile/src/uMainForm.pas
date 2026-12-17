@@ -668,6 +668,9 @@ var
   Lines: TStringList;
   I: Integer;
   Intf: IControl;
+  Md: IFMXMultiDisplayService;
+  Scr: IFMXScreenService;
+  D: TDisplay;
 
   function Hit(const ARect: TRectF): string;
   begin
@@ -679,6 +682,31 @@ begin
   Lines := TStringList.Create;
   try
     Lines.Add('=== DIAG ' + FormatDateTime('hh:nn:ss.zzz', Now) + ' ===');
+
+    { --- диагностика мультимониторности (RSS-4146) --- }
+    if TPlatformServices.Current.SupportsPlatformService(IFMXMultiDisplayService, Md) then
+    begin
+      Lines.Add(Format('multidisp count=%d desktop=(%.0f,%.0f)-(%.0f,%.0f) work=(%.0f,%.0f)-(%.0f,%.0f)',
+        [Md.DisplayCount, Md.GetDesktopRect.Left, Md.GetDesktopRect.Top,
+         Md.GetDesktopRect.Right, Md.GetDesktopRect.Bottom,
+         Md.GetWorkAreaRect.Left, Md.GetWorkAreaRect.Top,
+         Md.GetWorkAreaRect.Right, Md.GetWorkAreaRect.Bottom]));
+      for I := 0 to Md.DisplayCount - 1 do
+      begin
+        D := Md.GetDisplay(I);
+        Lines.Add(Format('  disp[%d] idx=%d prim=%d scale=%.3f phys=(%d,%d)-(%d,%d) bounds=(%.0f,%.0f)-(%.0f,%.0f)',
+          [I, D.Index, Ord(D.Primary), D.Scale,
+           D.PhysicalBounds.Left, D.PhysicalBounds.Top, D.PhysicalBounds.Right, D.PhysicalBounds.Bottom,
+           D.Bounds.Left, D.Bounds.Top, D.Bounds.Right, D.Bounds.Bottom]));
+      end;
+    end
+    else
+      Lines.Add('multidisp: NOT SUPPORTED');
+    if TPlatformServices.Current.SupportsPlatformService(IFMXScreenService, Scr) then
+      Lines.Add(Format('screensize=(%.0f,%.0f) screenscale=%.3f',
+        [Scr.GetScreenSize.X, Scr.GetScreenSize.Y, Scr.GetScreenScale]))
+    else
+      Lines.Add('screenservice: NOT SUPPORTED');
     Lines.Add(Format('form W=%.0f H=%.0f L=%.0f T=%.0f',
       [Width, Height, Left, Top]));
     Lines.Add(Format('scale(by rect)=%.3f',
@@ -721,6 +749,7 @@ begin
     Lines.Add('hit BtnLogin     = ' + Hit(BtnLogin.AbsoluteRect));
     Lines.Add('hit LoginPanel   = ' + Hit(LoginPanel.AbsoluteRect));
     Lines.Add('hit formCenter   = ' + DiagHitName(Width / 2, Height / 2));
+
     Lines.Add('=== END DIAG ===');
     Result := Lines.Text;
   finally
