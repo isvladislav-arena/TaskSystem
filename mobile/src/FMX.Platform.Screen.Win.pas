@@ -13,14 +13,15 @@ interface
 
 {$SCOPEDENUMS ON}
 
+
+uses
+  System.Types, System.Generics.Collections, Winapi.Windows, FMX.Types, FMX.Platform, FMX.Platform.Win, FMX.Forms;
+
 const
   { Маркер присутствия патча: этот идентификатор есть только в исправленной копии
     юнита. Приложение печатает его в диагностике, чтобы отличить пропатченный юнит
     от стандартного RTL. }
   FMXScreenWinPatchVersion = 7;
-
-uses
-  System.Types, System.Generics.Collections, Winapi.Windows, FMX.Types, FMX.Platform, FMX.Platform.Win, FMX.Forms;
 
 type
 

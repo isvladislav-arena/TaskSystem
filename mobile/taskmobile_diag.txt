@@ -1,0 +1,45 @@
+11:04:43.147  === DIAG 11:04:43.146 ===
+multidisp count=3
+desktop=(0,0)-(2048,1152)
+work=(0,0)-(2048,1112)
+  disp[0] idx=0 prim=0 scale=1,000 phys=(-2560,0)-(-512,1152) bounds=(0,0)-(2048,1152)
+  disp[1] idx=1 prim=1 scale=1,000 phys=(0,0)-(2048,1152) bounds=(0,0)-(2048,1152)
+  disp[2] idx=2 prim=0 scale=1,000 phys=(-4480,360)-(-2560,1440) bounds=(0,0)-(1920,1080)
+screensize=(2048,1152) screenscale=1,000
+form W=396 H=679 L=826 T=216
+scale(by rect)=1,000
+ChildrenCount=6
+[0] TRectangle IControl=1 GetVisible=1
+[1] TRectangle IControl=1 GetVisible=1
+[2] TLayout IControl=1 GetVisible=1
+[3] TListView IControl=1 GetVisible=1
+[4] TLabel IControl=1 GetVisible=0
+[5] TRectangle IControl=1 GetVisible=0
+LoginPanel abs=(20,232)-(360,552) vis=0 en=1
+TaskList abs=(0,144)-(380,640) vis=1 en=1 focused=0
+EditLogin abs=(38,286)-(342,324) vis=1 en=1 canfocus=1 ro=0 tab=-1 focused=0
+EditPassword vis=1 en=1 tab=-1
+BtnLogin abs=(38,400)-(342,446) en=0 tab=-1
+hit HeaderRect   = TRectangle#0
+hit BtnRefresh   = TRectangle#0
+hit BtnActive    = other
+hit TaskList     = TRectangle#0
+hit EditLogin    = nil
+hit EditPassword = TRectangle#0
+hit BtnLogin     = TRectangle#1
+hit LoginPanel   = TRectangle#0
+hit formCenter   = nil
+=== END DIAG ===
+
+11:06:17.925  FORM-MD button=0 x=252 y=118
+11:06:18.248  FORM-MD button=0 x=137 y=111
+11:06:20.589  FORM-MD button=0 x=183 y=125
+11:06:21.041  FORM-MD button=0 x=279 y=122
+11:06:23.096  FORM-MD button=0 x=172 y=107
+11:06:23.513  FORM-MD button=0 x=179 y=123
+11:06:23.983  FORM-MD button=0 x=294 y=124
+11:06:24.460  FORM-MD button=0 x=93 y=106
+11:06:33.470  FORM-MD button=0 x=193 y=117
+11:06:33.943  FORM-MD button=0 x=288 y=115
+11:06:35.175  FORM-MD button=0 x=241 y=184
+11:06:35.647  FORM-MD button=0 x=273 y=270
