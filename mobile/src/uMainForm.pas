@@ -642,6 +642,14 @@ begin
       System.IOUtils.TPath.GetDocumentsPath, 'taskmobile_diag.txt');
     TFile.AppendAllText(Path,
       FormatDateTime('hh:nn:ss.zzz', Now) + '  ' + AMsg + sLineBreak);
+    // дублируем рядом с exe - так файл проще найти
+    try
+      Path := System.IOUtils.TPath.Combine(
+        System.SysUtils.ExtractFilePath(ParamStr(0)), 'taskmobile_diag.txt');
+      TFile.AppendAllText(Path,
+        FormatDateTime('hh:nn:ss.zzz', Now) + '  ' + AMsg + sLineBreak);
+    except
+    end;
   except
     // диагностика не должна влиять на приложение
   end;
