@@ -13,6 +13,12 @@ interface
 
 {$SCOPEDENUMS ON}
 
+const
+  { Маркер присутствия патча: этот идентификатор есть только в исправленной копии
+    юнита. Приложение печатает его в диагностике, чтобы отличить пропатченный юнит
+    от стандартного RTL. }
+  FMXScreenWinPatchVersion = 7;
+
 uses
   System.Types, System.Generics.Collections, Winapi.Windows, FMX.Types, FMX.Platform, FMX.Platform.Win, FMX.Forms;
 
@@ -951,37 +957,56 @@ var
   function FillFromNeighbors(const ACol, ARow: Integer): Boolean;
   var
     C: TCell;
+    Src: TCell;
+    Found: Boolean;
+  begin
+    { Проверяем именно флаг CalculatedCells, а не сам LocationDP: у нулевой
+      ячейки LocationDP = (0, 0), и по нему нельзя отличить «не посчитано» от
+      «посчитано в ноль» (RSS-4146). }
+    Result := False;
+    if CalculatedCells[ACol, ARow] then
+      Exit;
 
-    function HasValue(const APt: TPointF): Boolean;
+    C := FTable[ACol, ARow];
+    Found := False;
+
+    { Источник — уже посчитанная ячейка слева/справа: она задаёт и X, и Y. }
+    if (ACol > Low(FTable)) and CalculatedCells[ACol - 1, ARow] then
     begin
-      Result := (APt.X <> 0) or (APt.Y <> 0);
+      Src := FTable[ACol - 1, ARow];
+      C.LocationDP.X := Src.LocationDP.X + Src.SizePX.Width / Src.Scale.X;
+      C.LocationDP.Y := Src.LocationDP.Y;
+      Found := True;
+    end
+    else if (ACol < High(FTable)) and CalculatedCells[ACol + 1, ARow] then
+    begin
+      Src := FTable[ACol + 1, ARow];
+      C.LocationDP.X := Src.LocationDP.X - C.SizePX.Width / C.Scale.X;
+      C.LocationDP.Y := Src.LocationDP.Y;
+      Found := True;
+    end
+    { Источник — уже посчитанная ячейка сверху/снизу. }
+    else if (ARow > Low(FTable[ACol])) and CalculatedCells[ACol, ARow - 1] then
+    begin
+      Src := FTable[ACol, ARow - 1];
+      C.LocationDP.X := Src.LocationDP.X;
+      C.LocationDP.Y := Src.LocationDP.Y + Src.SizePX.Height / Src.Scale.Y;
+      Found := True;
+    end
+    else if (ARow < High(FTable[ACol])) and CalculatedCells[ACol, ARow + 1] then
+    begin
+      Src := FTable[ACol, ARow + 1];
+      C.LocationDP.X := Src.LocationDP.X;
+      C.LocationDP.Y := Src.LocationDP.Y - C.SizePX.Height / C.Scale.Y;
+      Found := True;
     end;
 
-  begin
-    Result := False;
-    C := FTable[ACol, ARow];
-    if HasValue(C.LocationDP) then
-      Exit;
-    { X - from a horizontal neighbour }
-    if (ACol > Low(FTable)) and HasValue(FTable[ACol - 1, ARow].LocationDP) then
-      C.LocationDP.X := FTable[ACol - 1, ARow].LocationDP.X +
-        FTable[ACol - 1, ARow].SizePX.Width / FTable[ACol - 1, ARow].Scale.X
-    else if (ACol < High(FTable)) and HasValue(FTable[ACol + 1, ARow].LocationDP) then
-      C.LocationDP.X := FTable[ACol + 1, ARow].LocationDP.X -
-        C.SizePX.Width / C.Scale.X
-    else
-      Exit;
-    { Y - from a vertical neighbour }
-    if (ARow > Low(FTable[ACol])) and HasValue(FTable[ACol, ARow - 1].LocationDP) then
-      C.LocationDP.Y := FTable[ACol, ARow - 1].LocationDP.Y +
-        FTable[ACol, ARow - 1].SizePX.Height / FTable[ACol, ARow - 1].Scale.Y
-    else if (ARow < High(FTable[ACol])) and HasValue(FTable[ACol, ARow + 1].LocationDP) then
-      C.LocationDP.Y := FTable[ACol, ARow + 1].LocationDP.Y -
-        C.SizePX.Height / C.Scale.Y
-    else
-      Exit;
-    SetCellLocationDP(ACol, ARow, C.LocationDP);
-    Result := True;
+    if Found then
+    begin
+      SetCellLocationDP(ACol, ARow, C.LocationDP);
+      CalculatedCells[ACol, ARow] := True;
+      Result := True;
+    end;
   end;
 
   procedure SetSize(var ATable: TTable<Boolean>; const AColumnCount, ARowCount: Integer);

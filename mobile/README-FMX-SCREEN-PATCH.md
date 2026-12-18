@@ -45,7 +45,23 @@ Embarcadero: RSS-4146; в 13.2 закрыт RSS-4881, но у конфигура
 и `DPToPX` (через `DefineCellByDP`). Ограничиться одним `DefineCellByDP` недостаточно —
 симптом «мышь работает только на мониторе №1» сохраняется.
 
-Файл добавлен в `TaskMobile.dproj` (`<DCCReference Include="src\FMX.Platform.Screen.Win.pas"/>`).
+Файл добавлен и в `TaskMobile.dproj` (`<DCCReference Include="src\FMX.Platform.Screen.Win.pas"/>`),
+и — **главное** — в `uses` файла `TaskMobile.dpr`:
+
+```pascal
+  {$IFDEF MSWINDOWS}
+  FMX.Platform.Screen.Win in 'src\FMX.Platform.Screen.Win.pas',
+  {$ENDIF}
+```
+
+Только этой строки в `.dproj` недостаточно: `DCCReference` — это метаданные для дерева
+IDE, а компилятор берёт список юнитов из `uses` в `.dpr`. Без строки в `.dpr` в exe
+попадает стандартный RTL-юнит, и мышь остаётся «мёртвой» (проверено: в заголовке окна
+выводится `patch=ABSENT`, а `bounds` всех мониторов начинаются с `0,0`).
+
+В самом пропатченном юните есть маркер `FMXScreenWinPatchVersion = 7`; приложение
+печатает его в заголовок окна (`patch=7`) — по этому признаку сразу видно, какая
+версия юнита реально слинкована.
 
 ## Обязательное условие: сборка без runtime packages
 
@@ -64,19 +80,24 @@ Build with runtime packages** — флажок должен быть **снят*
 1. Соберите проект (Win32 или Win64). В логе сборки должен компилироваться
    `src\FMX.Platform.Screen.Win.pas` (а не браться .dcu из RTL).
 2. Размер `TaskMobile.exe` заметно вырастет (FMX теперь линкуется статически) — это нормально.
-3. Запустите приложение. Через ~1,5 с появится окно с диагностикой, а в
+3. Запустите приложение. В **заголовке окна** выводится сводка: `disp=… desk=…
+   d0=… d1=… d2=… patch=…`. Если `patch=7` — пропатченный юнит слинкован; если
+   `patch=ABSENT` — в exe попала RTL-версия (проверьте, что строка
+   `FMX.Platform.Screen.Win in 'src\FMX.Platform.Screen.Win.pas'` есть в
+   `TaskMobile.dpr`, и сделайте чистую пересборку).
+4. Через ~1,5 с появится окно с диагностикой, а в
    `Документы\taskmobile_diag.txt` запишется тот же текст. Строки
    `multidisp ...` и `disp[N] ... bounds=...` показывают, считается ли конвертер.
-   Если `bounds` и `desktop` — осмысленные числа (примерно в пределах
-   1920×1080 на монитор), подмена сработала. Если там мусор вроде `-1.2e+09` —
-   значит в exe попала все еще RTL-версия юнита (проверьте лог сборки и
-   `DCC_RuntimePackages`).
-4. Перетащите окно на любой монитор: кнопки и ввод должны работать.
-5. Пришлите `taskmobile_diag.txt` — по строкам `hit ...` видно, какой контрол
+   Если `bounds` совпадают с `phys` (с точностью до масштаба) — конвертер считает
+   верно. Если у всех мониторов `bounds=(0,0)-(…)` — конвертер всё ещё битой.
+5. Перетащите окно на любой монитор: кнопки и ввод должны работать.
+6. Пришлите `taskmobile_diag.txt` — по строкам `hit ...` видно, какой контрол
    находится под курсором и доходит ли до формы `MouseDown`.
 
 ## Откат
 
 Удалить `src/FMX.Platform.Screen.Win.pas`, убрать строку
-`<DCCReference Include="src\FMX.Platform.Screen.Win.pas"/>` из `TaskMobile.dproj`
-(и при желании вернуть `<DCC_RuntimePackages>` в исходное состояние).
+`FMX.Platform.Screen.Win in 'src\FMX.Platform.Screen.Win.pas'` из `TaskMobile.dpr`
+и строку `<DCCReference Include="src\FMX.Platform.Screen.Win.pas"/>` из
+`TaskMobile.dproj` (и при желании вернуть `<DCC_RuntimePackages>` в исходное
+состояние).

@@ -8,6 +8,9 @@ uses
   FMX.Types, FMX.Controls, FMX.Forms, FMX.Graphics, FMX.StdCtrls, FMX.Objects,
   FMX.Edit, FMX.Layouts, FMX.ListView, FMX.ListView.Appearances,
   FMX.Platform, FMX.FontManager, FMX.Dialogs,
+  {$IFDEF MSWINDOWS}
+  FMX.Platform.Screen.Win,
+  {$ENDIF}
   uModels, uDM, uTaskDetailForm,
   System.IOUtils, FMX.ListView.Types, FMX.ListView.Adapters.Base,
   FMX.Controls.Presentation;
@@ -727,6 +730,11 @@ begin
   except
     Result := 'disp=ERR';
   end;
+  {$IF Declared(FMXScreenWinPatchVersion)}
+  Result := Result + ' patch=' + IntToStr(FMXScreenWinPatchVersion);
+  {$ELSE}
+  Result := Result + ' patch=ABSENT';
+  {$ENDIF}
 end;
 
 function TMainForm.DiagDump: string;
